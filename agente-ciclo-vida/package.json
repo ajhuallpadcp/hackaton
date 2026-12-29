@@ -1,0 +1,25 @@
+{
+  "name": "agente-ciclo-vida",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Receptor de eventos de Azure DevOps (revision de PR con IA)",
+  "main": "dist/src/functions/*.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "prestart": "npm run build",
+    "start": "func start",
+    "azurite": "azurite --silent --location .azurite --skipApiVersionCheck"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.0.0",
+    "@azure/identity": "^4.14.1",
+    "@azure/storage-blob": "^12.34.0",
+    "@azure/storage-queue": "^12.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "azurite": "^3.38.0",
+    "typescript": "^5.0.0"
+  }
+}

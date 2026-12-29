@@ -1,0 +1,17 @@
+*.js.map
+*.ts
+!dist/**
+.git*
+.vscode
+local.settings.json
+test
+tsconfig.json
+src/
+estado/
+eventos/
+.azurite/
+__azurite_db*
+.respaldo-antes-F7/
+infra/
+dashboard/
+scripts/

@@ -1,0 +1,75 @@
+{
+  "fecha": "2026-11-27T19:39:53.538Z",
+  "entorno": "API real · BD dbscopDC (desarrollo)",
+  "duracionSegundos": 151,
+  "pass": 11,
+  "fail": 0,
+  "resultados": [
+    {
+      "caso": "CP-016",
+      "nombre": "la barra muestra P1, P2, P3 antes de cerrar sesión",
+      "ok": true,
+      "detalle": "[\"Solución Empresarial ERP-SCOP según contrato\",\"SOPORTE EMPRESARIAL\",\"DESARROLLO DE APPS\"]"
+    },
+    {
+      "caso": "CP-016",
+      "nombre": "se cerró la sesión (volvió a /login)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "caso": "CP-016",
+      "nombre": "tras volver a entrar, la barra tiene los mismos favoritos y el mismo orden",
+      "ok": true,
+      "detalle": "[\"Solución Empresarial ERP-SCOP según contrato\",\"SOPORTE EMPRESARIAL\",\"DESARROLLO DE APPS\"]"
+    },
+    {
+      "caso": "CP-028",
+      "nombre": "con P9 desactivado la barra muestra solo P1",
+      "ok": true,
+      "detalle": "[\"Solución Empresarial ERP-SCOP según contrato\"]"
+    },
+    {
+      "caso": "CP-029",
+      "nombre": "el espacio de P9 quedó libre: 1 + 4 = 5 favoritos sin mensaje de máximo",
+      "ok": true,
+      "detalle": "estados 204,204,204,204 total 5"
+    },
+    {
+      "caso": "CP-030",
+      "nombre": "tras reactivar P9, NO aparece en la barra",
+      "ok": true,
+      "detalle": "[\"Solución Empresarial ERP-SCOP según contrato\",\"DEMOOOOOOO\",\"ANALITICA DE DATOS\",\"CIBERSEGURIDAD\"]"
+    },
+    {
+      "caso": "CP-030",
+      "nombre": "el cajero puede volver a marcar P9 (204)",
+      "ok": true,
+      "detalle": 204
+    },
+    {
+      "caso": "CP-032",
+      "nombre": "Nuevo Pedido no muestra la barra de favoritos",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "caso": "CP-032",
+      "nombre": "el buscador de Pedidos no muestra la estrella",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "caso": "CP-033",
+      "nombre": "Restaurantes (pantalla de entrada) no muestra la barra",
+      "ok": true,
+      "detalle": "http://localhost:4200/restaurantes"
+    },
+    {
+      "caso": "CP-034",
+      "nombre": "Punto de Venta (pantalla de entrada) no muestra la barra",
+      "ok": true,
+      "detalle": "http://localhost:4200/punto-de-venta"
+    }
+  ]
+}

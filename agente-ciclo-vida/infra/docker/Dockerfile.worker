@@ -1,0 +1,28 @@
+# Imagen de los jobs de IA: job-revision-pr (COLA=revisiones) y job-matriz (COLA=matrices).
+# Contexto de build: infra/.build (lo arma infra/preparar-imagenes.ps1, solo con archivos permitidos).
+FROM node:22-bookworm-slim
+
+# CLI de Claude Code (usa el modelo desplegado en Microsoft Foundry; ver variables en main.bicep).
+ARG CLAUDE_CODE_VERSION=latest
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} && npm cache clean --force
+
+WORKDIR /app
+COPY app/package.json app/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY app/dist ./dist
+COPY skills ./skills
+COPY recursos ./recursos
+
+ENV NODE_ENV=production \
+    MODO_TRABAJO=worker \
+    ESTADO_DIR=/tmp/estado \
+    SKILL_REVISION_PR=/app/skills/revision-pr/SKILL.md \
+    SKILL_MATRIZ=/app/skills/matriz-release/SKILL.md \
+    RECURSOS_DIR=/app/recursos \
+    AGENTS_MD=/app/recursos/AGENTS.md \
+    CLAUDE_PATH=claude \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+    DISABLE_AUTOUPDATER=1
+
+USER node
+CMD ["node", "dist/src/worker.js"]

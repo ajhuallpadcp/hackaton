@@ -1,0 +1,12 @@
+node_modules/
+dist/
+local.settings.json
+eventos/
+.azure/
+estado/
+.azurite/
+__azurite_db*
+dashboard/index.html
+dashboard/datos.json
+infra/.build/
+.respaldo-antes-F7/

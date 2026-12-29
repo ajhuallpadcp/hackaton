@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1e1e1e;font:13px/1.5 'Segoe UI',sans-serif;color:#d6d6d6}
+.pr{width:1100px;padding:18px 22px}
+.cab{font-size:17px;color:#fff;font-weight:600}
+.meta{margin:6px 0 14px;color:#a6a6a6;font-size:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+.active{background:#0078d4;color:#fff}.completed{background:#107c10;color:#fff}
+.hilo{background:#252526;border:1px solid #3c3c3c;border-radius:6px;padding:14px 18px}
+.autor{color:#a6a6a6;font-size:12px;margin-bottom:8px}.autor b{color:#fff}
+h3{margin:4px 0 10px;font-size:16px;color:#fff}h4{color:#fff;margin:14px 0 6px;font-size:14px}
+table{border-collapse:collapse;margin:8px 0;width:100%;font-size:12px}
+th,td{border:1px solid #3c3c3c;padding:4px 7px;vertical-align:top;text-align:left}th{background:#2d2d30;color:#fff}
+code{background:#333;padding:0 4px;border-radius:3px;font-size:11.5px;color:#ce9178}
+a{color:#3794ff}ul{margin:4px 0;padding-left:20px}p{margin:6px 0}
+blockquote{border-left:3px solid #555;margin:8px 0;padding:2px 10px;color:#bbb}
+td:first-child{white-space:nowrap}td code{word-break:break-all}td{max-width:520px}
+sub{color:#8a8a8a}.pie{margin-top:8px;color:#8a8a8a;font-size:11px}
+</style></head><body><div class="pr" id="pr">
+<div class="cab">[DEMO] Pase a certificación · Corrección Bug 13978 (RF-VTA-12.8)</div>
+<div class="meta"><span class="badge completed">Completado</span>PR 11713 · desarrollo → certificacion</div>
+<div class="hilo"><div class="autor"><b>Alexander Junior Huallpa Huaychani</b> (cuenta que usa el agente) · hilo 37482</div><h3>🟢 8/8 casos · Pruebas automáticas de certificación (Playwright, API simulada). Una persona decide.</h3>
+<p><strong>Back</strong> <code>277fa36</code> (certificacion) · <strong>Front</strong> <code>bf8e50c</code> (certificacion) · Test Plan 13975 / Suite 13977 · <a href="https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_testManagement/runs?runId=1000753&amp;_a=runCharts">run 1000753</a></p>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Test Case</th>
+<th>Resultado</th>
+<th>Qué se verificó</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CP-001</td>
+<td>13967</td>
+<td>✅ Passed</td>
+<td>✔ Barra vacía muestra el mensaje y ningún botón<br>✔ Barra visible con 3 favoritos en orden de alta</td>
+</tr>
+<tr>
+<td>CP-004</td>
+<td>13968</td>
+<td>✅ Passed</td>
+<td>✔ La estrella agrega el producto a la barra (4 de 5) sin cerrar el buscador</td>
+</tr>
+<tr>
+<td>CP-012</td>
+<td>13969</td>
+<td>✅ Passed</td>
+<td>✔ Al intentar el 6.º aparece "Máximo 5 favoritos. Quita uno para agregar otro." y no se agrega</td>
+</tr>
+<tr>
+<td>CP-022</td>
+<td>13971</td>
+<td>✅ Passed</td>
+<td>✔ Dos clics en "Azúcar" dejan una sola línea con cantidad 2</td>
+</tr>
+<tr>
+<td>CP-016</td>
+<td>13970</td>
+<td>✅ Passed</td>
+<td>✔ Tras cerrar sesión y volver a entrar siguen los mismos 5 favoritos</td>
+</tr>
+<tr>
+<td>CP-032</td>
+<td>13973</td>
+<td>✅ Passed</td>
+<td>✔ Nuevo Pedido no muestra la barra ni pide los favoritos</td>
+</tr>
+<tr>
+<td>CP-028</td>
+<td>13972</td>
+<td>✅ Passed</td>
+<td>✔ El producto desactivado ya no aparece en la barra</td>
+</tr>
+<tr>
+<td>CP-037</td>
+<td>13974</td>
+<td>✅ Passed</td>
+<td>✔ Con solo CrearFactura puede buscar, marcar y desmarcar</td>
+</tr>
+</tbody>
+</table>
+<p><i>▸ Capturas (tarjetas de evidencia): 9 imágenes adjuntas al PR</i></p>
+
+<blockquote>
+<p>La API es simulada (datos ficticios, sin BD). Regla de permiso del buscador tomada del Back en este commit: <strong>corregido</strong>.</p>
+</blockquote>
+<p><sub>Ejecutado 2026-12-29 19:56 UTC · 177 s · USD 0.00 (sin IA). El agente no aprueba ni completa PR.</sub></p></div>
+<div class="pie">Contenido real del hilo 37482 del PR 11713 en Azure DevOps, leído por la API el 29/12/2026 y renderizado para la presentación.</div>
+</div></body></html>

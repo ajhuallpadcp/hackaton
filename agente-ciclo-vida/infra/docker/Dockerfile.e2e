@@ -1,0 +1,23 @@
+# Imagen del job de pruebas E2E (COLA=pruebas): clona el Front de certificacion, lo compila y corre la suite
+# Playwright de RF-VTA-12 contra la API simulada. La versión de la imagen debe coincidir con playwright-core (1.65.1).
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
+
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY app/package.json app/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY app/dist ./dist
+COPY e2e ./e2e
+RUN cd e2e && npm ci --no-audit --no-fund && npm cache clean --force
+
+# Sin NODE_ENV=production: el npm ci del Front necesita sus devDependencies (Angular CLI).
+ENV MODO_TRABAJO=worker \
+    ESTADO_DIR=/tmp/estado \
+    E2E_DIR=/app/e2e \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    NG_CLI_ANALYTICS=false
+
+USER pwuser
+CMD ["node", "dist/src/worker.js"]

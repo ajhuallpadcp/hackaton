@@ -1,0 +1,159 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1e1e1e;font:13px/1.5 'Segoe UI',sans-serif;color:#d6d6d6}
+.pr{width:1100px;padding:18px 22px}
+.cab{font-size:17px;color:#fff;font-weight:600}
+.meta{margin:6px 0 14px;color:#a6a6a6;font-size:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+.active{background:#0078d4;color:#fff}.completed{background:#107c10;color:#fff}
+.hilo{background:#252526;border:1px solid #3c3c3c;border-radius:6px;padding:14px 18px}
+.autor{color:#a6a6a6;font-size:12px;margin-bottom:8px}.autor b{color:#fff}
+h3{margin:4px 0 10px;font-size:16px;color:#fff}h4{color:#fff;margin:14px 0 6px;font-size:14px}
+table{border-collapse:collapse;margin:8px 0;width:100%;font-size:12px}
+th,td{border:1px solid #3c3c3c;padding:4px 7px;vertical-align:top;text-align:left}th{background:#2d2d30;color:#fff}
+code{background:#333;padding:0 4px;border-radius:3px;font-size:11.5px;color:#ce9178}
+a{color:#3794ff}ul{margin:4px 0;padding-left:20px}p{margin:6px 0}
+blockquote{border-left:3px solid #555;margin:8px 0;padding:2px 10px;color:#bbb}
+td:first-child{white-space:nowrap}td code{word-break:break-all}td{max-width:520px}
+sub{color:#8a8a8a}.pie{margin-top:8px;color:#8a8a8a;font-size:11px}
+</style></head><body><div class="pr" id="pr">
+<div class="cab">[DEMO] Pase a producción · RF-VTA-12 corrección Bug 13978</div>
+<div class="meta"><span class="badge active">Activo</span>PR 11714 · certificacion → produccion</div>
+<div class="hilo"><div class="autor"><b>Alexander Junior Huallpa Huaychani</b> (cuenta que usa el agente) · hilo 37483</div><h3>🟡 AMARILLO · Matriz de trazabilidad y notas de versión (generadas automáticamente). Una persona decide; el agente no aprueba ni completa este PR.</h3>
+<p><strong>RF-VTA-12 · Productos favoritos en el formulario Nueva Venta</strong> (ERS v1.1) · PR 11714 <code>277fa36</code> · Cobertura: 8 reglas — 🟢 4 · 🟡 4 · 🔴 0</p>
+<p>Los 8 casos del Test Plan pasaron en el run 1000753, pero con API simulada según la descripción del PR 11714, por lo que la corrección del permiso del buscador (Bug 13978, aún en estado New) no está verificada contra la API real; CP-036, CP-038 y CP-040 siguen sin ejecución registrada. Quedan 4 reglas en VERDE y 4 en AMARILLO, y ninguno de los PR revisados en la matriz registra aprobadores.</p>
+<h4>Matriz de trazabilidad</h4>
+<table>
+<thead>
+<tr>
+<th>Regla ERS</th>
+<th>Criterio</th>
+<th>Casos</th>
+<th>PR / commit</th>
+<th>Resultado QA</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF-VTA-12.1 Barra de favoritos: contenido, orden y estado vacío</td>
+<td>CA-1</td>
+<td>CP-001, CP-002, CP-003</td>
+<td>PR 11314, commit 2d515ab, PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-001) · run 1000753 · 2026-12-29 · API simulada. CP-002 y CP-003 pasaron en el reporte manual</td>
+<td>🟡 AMARILLO<br><sub>Que el ERS recoja la decisión de diseño 2 (favorito sin precio en la sucursal se muestra deshabilitado con la nota "Sin precio en esta sucursal").</sub></td>
+</tr>
+<tr>
+<td>RF-VTA-12.2 Marcar y desmarcar con la estrella</td>
+<td>CA-2</td>
+<td>CP-004, CP-005, CP-006, CP-007, CP-008, CP-009, CP-010</td>
+<td>PR 11314, commit 2d515ab, PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-004) · run 1000753 · 2026-12-29 · API simulada. Los 7 casos pasaron en el reporte manual</td>
+<td>🟢 VERDE</td>
+</tr>
+<tr>
+<td>RF-VTA-12.3 Límite de 5 favoritos</td>
+<td>CA-3</td>
+<td>CP-011, CP-012, CP-013, CP-014, CP-015</td>
+<td>PR 11314, commit 2d515ab, PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-012) · run 1000753 · 2026-12-29 · API simulada. Los 5 casos pasaron en el reporte manual</td>
+<td>🟢 VERDE</td>
+</tr>
+<tr>
+<td>RF-VTA-12.4 Favoritos por usuario, persistentes y comunes a todas las sucursales</td>
+<td>CA-4</td>
+<td>CP-016, CP-017, CP-018, CP-019, CP-020</td>
+<td>PR 11314, commit 2d515ab, PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-016) · run 1000753 · 2026-12-29 · API simulada. CP-017 a CP-020 no ejecutados</td>
+<td>🟡 AMARILLO<br><sub>Ejecutar CP-017 a CP-020 (otro equipo, otro usuario y otra sucursal) y recoger en el ERS el tratamiento del favorito sin precio.</sub></td>
+</tr>
+<tr>
+<td>RF-VTA-12.5 Agregar a la venta desde un favorito</td>
+<td>CA-5</td>
+<td>CP-021, CP-022, CP-023, CP-024, CP-025, CP-026, CP-027</td>
+<td>PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-022) · run 1000753 · 2026-12-29 · API simulada. Los 7 casos pasaron en el reporte manual (CP-024 a CP-026 solo con pruebas unitarias)</td>
+<td>🟢 VERDE</td>
+</tr>
+<tr>
+<td>RF-VTA-12.6 Productos desactivados y reactivados</td>
+<td>CA-6</td>
+<td>CP-028, CP-029, CP-030, CP-031</td>
+<td>PR 11314, commit 2d515ab, PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-028) · run 1000753 · 2026-12-29 · API simulada. Los 4 casos pasaron en el reporte manual</td>
+<td>🟡 AMARILLO<br><sub>Que el ERS recoja la brecha aceptada en diseño (R-4: un producto desactivado y reactivado sin lectura intermedia vuelve a favoritos) o que se corrija.</sub></td>
+</tr>
+<tr>
+<td>RF-VTA-12.7 Alcance acotado a Nueva Venta</td>
+<td>CA-7</td>
+<td>CP-032, CP-033, CP-034, CP-035</td>
+<td>PR 11315, commit 8ba4c9a</td>
+<td>Passed (CP-032) · run 1000753 · 2026-12-29 · API simulada. Los 4 casos pasaron en el reporte manual (CP-035 solo con prueba unitaria)</td>
+<td>🟢 VERDE</td>
+</tr>
+<tr>
+<td>RF-VTA-12.8 Acceso sin permiso nuevo</td>
+<td>CA-8</td>
+<td>CP-036, CP-037, CP-038, CP-039, CP-040, CP-041</td>
+<td>PR 11314, commit 2d515ab, PR 11712, commit da7f0e7, commit 48980e1, PR 11713, commit 277fa36, PR 11714</td>
+<td>Passed (CP-037) · run 1000753 · 2026-12-29 · API simulada. El reporte manual con BD real del 27/11 registró Failed (403). CP-036 y CP-038 a CP-041 sin ejecución</td>
+<td>🟡 AMARILLO<br><sub>Repetir CP-037 contra la API real, ejecutar CP-036 y CP-038 a CP-041 y cerrar el Bug 13978.</sub></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Brechas</strong></p>
+<ul>
+<li>RF-VTA-12.1 (AMARILLO): el comportamiento del favorito sin precio en la sucursal está en el diseño, pero no en el ERS v1.1.</li>
+<li>RF-VTA-12.4 (AMARILLO): CP-017 a CP-020 no se han ejecutado, así que no se probó el aislamiento entre usuarios, otro equipo ni otra sucursal.</li>
+<li>RF-VTA-12.6 (AMARILLO): el diseño acepta que un favorito pueda reaparecer tras desactivar y reactivar el producto, lo que difiere del texto del ERS.</li>
+<li>RF-VTA-12.8 (AMARILLO): la corrección solo se probó con API simulada, que no comprueba el permiso real del buscador; el Bug 13978 sigue abierto y hay 5 casos sin ejecutar.</li>
+</ul>
+<p><strong>Quién aprobó</strong></p>
+<ul>
+<li>PR 11314: sin aprobación registrada</li>
+<li>PR 11315: sin aprobación registrada</li>
+<li>PR 11316: sin aprobación registrada</li>
+<li>PR 11317: sin aprobación registrada</li>
+<li>PR 11324: sin aprobación registrada</li>
+<li>PR 11325: sin aprobación registrada</li>
+<li>PR 11712: sin aprobación registrada</li>
+<li>PR 11713: sin aprobación registrada</li>
+<li>PR 11714: sin aprobación registrada</li>
+</ul>
+<h4>Notas de versión · RF-VTA-12 · 2026-12-29</h4>
+<p><strong>Nuevas funcionalidades</strong></p>
+<ul>
+<li>Barra de favoritos en Nueva Venta, en el orden en que agregó los productos.</li>
+<li>Puede marcar o quitar un favorito con la estrella del buscador de productos.</li>
+<li>Puede tener hasta 5 favoritos.</li>
+<li>Sus favoritos quedan guardados en su usuario y son los mismos en todas las sucursales.</li>
+<li>Con un clic en un favorito se agrega a la venta; si ya está, aumenta la cantidad.</li>
+<li>Los productos desactivados se quitan de sus favoritos.</li>
+<li>La barra aparece solo en Nueva Venta.</li>
+<li>No se necesita un permiso nuevo para usar favoritos.</li>
+</ul>
+<p><strong>Correcciones</strong></p>
+<ul>
+<li>Los usuarios que solo pueden crear facturas o boletas ahora pueden buscar productos en Nueva Venta y marcarlos como favoritos (Bug 13978; falta confirmarlo en un entorno real).</li>
+</ul>
+<p><strong>Problemas conocidos</strong></p>
+<ul>
+<li>La corrección del buscador para usuarios que solo crean facturas o boletas todavía no está confirmada en un entorno real (Bug 13978 abierto).</li>
+<li>Un producto desactivado y luego reactivado podría volver a aparecer en sus favoritos si no abrió Nueva Venta entre ambos cambios.</li>
+<li>Un favorito sin precio en la sucursal actual aparece deshabilitado y sigue contando dentro de los 5.</li>
+<li>No se ha probado el uso de favoritos entre distintos usuarios, equipos y sucursales.</li>
+<li>Después de marcar una estrella, la barra puede tardar cerca de 2 segundos en actualizarse.</li>
+</ul>
+<p><strong>Preguntas para quien aprueba el pase</strong></p>
+<ul>
+<li>¿Acepta pasar a producción una corrección de permisos probada solo con API simulada, o exige antes repetir CP-037 y CP-040 contra la API real? El reporte QA recomendaba no aprobar hasta corregir el Bug 13978 y repetir CP-037.</li>
+<li>El Bug 13978 sigue en estado New: ¿quién lo verifica y lo cierra?</li>
+<li>Ningún PR registra aprobadores y todos los completados los cerró la misma persona que creó este pase: ¿quién revisa de forma independiente el PR 11714?</li>
+<li>El agente de revisión dejó ROJO (dry-run) en el PR 11314, commit f5e1fe6: ¿se atendieron esos hallazgos? El PR 11315 no tiene semáforo registrado.</li>
+<li>¿Está ejecutado el script 32 (UsuarioArticuloFavorito) en la BD de producción de cada empresa? El reporte QA lo pedía antes del pase.</li>
+<li>El PR 11326 (pruebas unitarias del backend) sigue activo: ¿se deja fuera de este pase a propósito?</li>
+<li>¿Andrea confirma que el ERS incorporará las decisiones de diseño sobre el favorito sin precio, la brecha de reactivación y la barra oculta al editar una venta?</li>
+<li>casos.md declara 39 casos, pero lista CP-001 a CP-041, y el reporte QA cuenta 39 sin CP-040 ni CP-041: ¿se actualizan ambos documentos?</li>
+</ul>
+<p><sub>Generado 2026-12-29 19:59 UTC · 46.2 s · USD 0.27. Este comentario se actualiza con cada commit nuevo del PR. El agente no aprueba ni completa el pase a producción.</sub></p></div>
+<div class="pie">Contenido real del hilo 37483 del PR 11714 en Azure DevOps, leído por la API el 29/12/2026 y renderizado para la presentación.</div>
+</div></body></html>

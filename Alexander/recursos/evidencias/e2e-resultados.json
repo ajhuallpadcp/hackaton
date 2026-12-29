@@ -1,0 +1,70 @@
+{
+  "fecha": "2026-11-27T05:10:23.577Z",
+  "commitFront": "bf8e50c",
+  "navegador": "Microsoft Edge (headless) vía playwright-core",
+  "resultados": [
+    {
+      "caso": "CP-001",
+      "nombre": "Barra vacía muestra el mensaje y ningún botón",
+      "ok": true,
+      "detalle": "texto=\"Aún no tienes favoritos. Márcalos con la estrella desde el buscador.\""
+    },
+    {
+      "caso": "CP-001",
+      "nombre": "Barra visible con 3 favoritos en orden de alta",
+      "ok": true,
+      "detalle": "Azúcar rubia 1 kg | Arroz extra 1 kg | Aceite vegetal 1 L"
+    },
+    {
+      "caso": "CP-004",
+      "nombre": "La estrella agrega el producto a la barra (4 de 5) sin cerrar el buscador",
+      "ok": true,
+      "detalle": "Azúcar rubia 1 kg | Arroz extra 1 kg | Aceite vegetal 1 L | Leche entera 1 L"
+    },
+    {
+      "caso": "CP-012",
+      "nombre": "Al intentar el 6.º aparece \"Máximo 5 favoritos. Quita uno para agregar otro.\" y no se agrega",
+      "ok": true,
+      "detalle": "barra=5; estrella sin marcar=true"
+    },
+    {
+      "caso": "CP-022",
+      "nombre": "Dos clics en \"Azúcar\" dejan una sola línea con cantidad 2",
+      "ok": true,
+      "detalle": "líneas=[\"Azúcar rubia 1 kg\"] cantidades=[\"2\"] total=S/ 9.00"
+    },
+    {
+      "caso": "CP-016",
+      "nombre": "Tras cerrar sesión y volver a entrar siguen los mismos 5 favoritos",
+      "ok": true,
+      "detalle": "Azúcar rubia 1 kg | Arroz extra 1 kg | Aceite vegetal 1 L | Leche entera 1 L | Gaseosa 500 ml"
+    },
+    {
+      "caso": "CP-032",
+      "nombre": "Nuevo Pedido no muestra la barra ni pide los favoritos",
+      "ok": true,
+      "detalle": "barra=0; GET favoritos=0"
+    }
+  ],
+  "rutasConComodin": [
+    "GET /api/v1/articulos-venta/offline",
+    "GET /api/v1/dashboard",
+    "GET /api/v1/dashboard/widgets",
+    "GET /api/v1/catalogos/tipos-documento",
+    "GET /api/v1/catalogos/clientes/offline",
+    "GET /api/v1/subdiarios",
+    "GET /api/v1/catalogos/motivos-nota",
+    "GET /api/v1/catalogos/trabajadores"
+  ],
+  "llamadasFavoritos": [
+    "GET /api/v1/ventas/favoritos?idSucursal=1",
+    "GET /api/v1/ventas/favoritos?idSucursal=1",
+    "POST /api/v1/ventas/favoritos",
+    "GET /api/v1/ventas/favoritos?idSucursal=1",
+    "POST /api/v1/ventas/favoritos",
+    "GET /api/v1/ventas/favoritos?idSucursal=1",
+    "POST /api/v1/ventas/favoritos",
+    "GET /api/v1/ventas/favoritos?idSucursal=1",
+    "GET /api/v1/ventas/favoritos?idSucursal=1"
+  ]
+}

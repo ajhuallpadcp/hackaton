@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trazabilidad Viva · Dashboard</title>
+<style>
+  :root {
+    --surface-0: #f6f7f9; --surface-1: #ffffff; --line: #e3e6eb; --grid: #eef0f3;
+    --text-primary: #191919; --text-secondary: #666666; --accent: #257de0; --bar: #257de0;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --chip-bg: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface-0: #111213; --surface-1: #191919; --line: #2c2e31; --grid: #232427;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #338ced; --bar: #338ced; --chip-bg: #232427; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--surface-0); color: var(--text-primary); }
+  header { padding: 20px 28px 8px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+  .sub { color: var(--text-secondary); font-size: 13px; }
+  main { padding: 8px 28px 32px; display: grid; gap: 16px; }
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile .k { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .tile .v { font-size: 26px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .d { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; background: var(--chip-bg); font-size: 12px; white-space: nowrap; margin: 1px 2px 1px 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .good .dot { background: var(--good); } .warning .dot { background: var(--warning); } .critical .dot { background: var(--critical); } .none .dot { background: var(--text-secondary); }
+  .rojo td:first-child { box-shadow: inset 3px 0 0 var(--critical); }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .muted { color: var(--text-secondary); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+  .bars { display: grid; gap: 6px; }
+  .bar-row { display: grid; grid-template-columns: 70px 1fr 64px; align-items: center; gap: 8px; position: relative; padding: 3px 0; cursor: default; }
+  .bar-track { height: 14px; position: relative; }
+  .bar { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bar-row:hover .bar { filter: brightness(1.1); }
+  .tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.15); display: none; max-width: 280px; z-index: 10; }
+  ul { margin: 4px 0 0; padding-left: 18px; }
+  details summary { cursor: pointer; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Trazabilidad Viva</h1>
+  <span id="estadoGlobal"></span>
+  <span class="sub" id="generado"></span>
+</header>
+<main>
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2>Matriz por regla: regla → criterio → caso → PR / commit → resultado</h2>
+    <p class="muted" id="resumen"></p>
+    <table id="matriz"><thead><tr><th>Regla ERS</th><th>Criterio</th><th>Casos (último resultado en el Test Plan)</th><th>PR / commit</th><th>Resultado QA</th><th>Estado</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Pull requests: quién aprobó, tiempos y costo de IA</h2>
+    <table id="prs"><thead><tr><th>PR</th><th>Ramas</th><th>Estado</th><th>Autor</th><th>Aprobó / completó</th><th>Agente</th><th class="num">1.ª respuesta</th><th class="num">Costo IA</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Costo de IA por PR (USD)</h2>
+      <div class="bars" id="barras" role="img" aria-label="Costo de IA por pull request"></div>
+      <p class="muted">Tope: USD 1 por revisión. Las pruebas E2E no usan IA (USD 0).</p>
+    </div>
+    <div class="card">
+      <h2>Runs del Test Plan <span class="muted" id="planSuite"></span></h2>
+      <table id="runs"><thead><tr><th>Run</th><th>Nombre</th><th>Fecha</th><th class="num">Pasaron</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Actividad del agente</h2>
+    <table id="actividad"><thead><tr><th>Fecha (Lima)</th><th>Tipo</th><th>PR</th><th>Commit</th><th>Resultado</th><th class="num">Tiempo</th><th class="num">Costo</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card" id="notasCard">
+    <h2>Notas de versión (última matriz)</h2>
+    <div id="notas"></div>
+  </section>
+  <p class="muted">Datos ficticios (proyecto de demo). El agente solo comenta y registra: no aprueba, no completa PR ni despliega. Una persona decide.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D = /*__DATOS__*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lima = (iso) => iso ? new Date(iso).toLocaleString('es-PE', { timeZone: 'America/Lima', dateStyle: 'short', timeStyle: 'short' }) : '—';
+const usd = (n) => 'USD ' + (n ?? 0).toFixed(2);
+const dur = (s) => s == null ? '—' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const CLASE = { VERDE: 'good', AMARILLO: 'warning', ROJO: 'critical', Passed: 'good', Failed: 'critical', Blocked: 'critical', passed: 'good', failed: 'critical', blocked: 'critical' };
+const ICONO = { good: '✓', warning: '!', critical: '✕', none: '–' };
+const chip = (texto, estado) => { const c = CLASE[estado] ?? 'none'; return `<span class="chip ${c}"><span class="dot" aria-hidden="true"></span>${ICONO[c]} ${esc(texto)}</span>`; };
+const prLink = (id) => `<a href="${D.web}/_git/Hackathon-Back-PV/pullrequest/${id}" target="_blank" rel="noopener">PR ${id}</a>`;
+
+if (!D) { document.body.innerHTML = '<p style="padding:24px">Sin datos: ejecuta <code>node dashboard\\generar.js</code>.</p>'; throw 0; }
+
+$('#titulo').textContent = `Trazabilidad Viva · ${D.requisito}${D.version ? ' (ERS ' + D.version + ')' : ''}`;
+$('#estadoGlobal').innerHTML = D.semaforo ? chip(`${D.semaforo} · matriz del ${D.matrizPr ? 'PR ' + D.matrizPr : 'release'}`, D.semaforo) : '';
+$('#generado').textContent = `Actualizado ${lima(D.generado)}`;
+$('#resumen').textContent = D.resumen;
+$('#planSuite').textContent = '';
+
+// Tiles
+const cuenta = (e) => D.filas.filter((f) => f.estado === e).length;
+const ultRun = D.runs.at(-1);
+const tiles = [
+  ['Reglas', D.filas.length, `${cuenta('VERDE')} verde · ${cuenta('AMARILLO')} amarillo · ${cuenta('ROJO')} rojo`],
+  ['Último run', ultRun ? `${ultRun.pasaron}/${ultRun.total}` : '—', ultRun ? `run ${ultRun.id} · ${lima(ultRun.fecha)}` : ''],
+  ['Costo de IA', usd(D.totales.costo), `${D.totales.eventos} eventos procesados`],
+  ['Revisión de PR', dur(D.totales.segRevision), 'tiempo medio por revisión'],
+  ['Errores', D.totales.errores, 'eventos con error'],
+];
+$('#tiles').innerHTML = tiles.map(([k, v, d]) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+
+// Matriz
+$('#matriz tbody').innerHTML = D.filas.map((f) => `<tr class="${f.estado === 'ROJO' ? 'rojo' : ''}">
+  <td><b>${esc(f.regla)}</b><br><span class="muted">${esc(f.nombre)}</span></td>
+  <td>${f.criterios.map((c) => `<span class="chip none">${esc(c)}</span>`).join('') || '—'}</td>
+  <td>${f.casos.map((c) => c.resultado ? chip(`${c.caso} ${c.resultado}${c.run ? ' · run ' + c.run : ''}`, c.resultado) : `<span class="chip none">${esc(c.caso)} sin ejecutar</span>`).join('')}</td>
+  <td>${f.codigo.map((x) => /^PR (\d+)/.test(x) ? prLink(x.slice(3)) : `<code>${esc(x.replace('commit ', ''))}</code>`).join(', ') || '—'}</td>
+  <td>${esc(f.resultado)}</td>
+  <td>${chip(f.estado, f.estado)}${f.falta ? `<br><span class="muted">${esc(f.falta)}</span>` : ''}</td></tr>`).join('');
+
+// PR
+const ESTADO_PR = { active: 'activo', completed: 'completado', abandoned: 'abandonado' };
+$('#prs tbody').innerHTML = D.prs.map((p) => `<tr>
+  <td>${prLink(p.id)}<br><span class="muted">${esc(p.titulo)}</span></td>
+  <td>${esc(p.origen)} → <b>${esc(p.destino)}</b></td>
+  <td>${esc(ESTADO_PR[p.estado] ?? p.estado)}${p.cerrado && p.estado === 'completed' ? `<br><span class="muted">${lima(p.cerrado)}</span>` : ''}</td>
+  <td>${esc(p.autor)}</td>
+  <td>${p.aprobadores.length ? esc(p.aprobadores.join(', ')) : '<span class="muted">sin voto</span>'}${p.completadoPor ? `<br><span class="muted">completó: ${esc(p.completadoPor)}</span>` : ''}</td>
+  <td>${p.semaforo ? chip(p.semaforo + (p.revisiones ? ` · ${p.revisiones} rev.` : ''), p.semaforo) : ''}${p.e2e ? chip(`E2E run ${p.e2e.runId}`, p.e2e.casos?.every((c) => c.ok) ? 'Passed' : 'Failed') : ''}${p.matriz ? '<span class="chip none">matriz</span>' : ''}${!p.semaforo && !p.e2e && !p.matriz ? '<span class="muted">antes del agente</span>' : ''}</td>
+  <td class="num">${p.revisiones || p.e2e || p.matriz ? dur(p.respuestaSeg) : '—'}</td>
+  <td class="num">${p.costo ? usd(p.costo) : '—'}</td></tr>`).join('');
+
+// Barras: costo por PR (una serie)
+const conCosto = D.prs.filter((p) => p.costo > 0);
+const max = Math.max(...conCosto.map((p) => p.costo), 0.01);
+$('#barras').innerHTML = conCosto.map((p) => `<div class="bar-row" data-tip="${esc(`PR ${p.id} · ${p.titulo}\n${usd(p.costo)} · ${p.revisiones} revisión(es)${p.matriz ? ' + matriz' : ''}`)}">
+  <span>PR ${p.id}</span><div class="bar-track"><div class="bar" style="width:${(p.costo / max * 100).toFixed(1)}%"></div></div><span class="num">${p.costo.toFixed(2)}</span></div>`).join('') || '<p class="muted">Sin costo registrado.</p>';
+const tip = $('#tip');
+document.querySelectorAll('[data-tip]').forEach((el) => {
+  el.addEventListener('mousemove', (e) => { tip.textContent = el.dataset.tip; tip.style.whiteSpace = 'pre-line'; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+  el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+});
+
+// Runs
+$('#runs tbody').innerHTML = D.runs.slice().reverse().map((r) => `<tr>
+  <td><a href="${D.web}/_testManagement/runs?runId=${r.id}&_a=runCharts" target="_blank" rel="noopener">${r.id}</a></td>
+  <td>${esc(r.nombre)}</td><td>${lima(r.fecha)}</td>
+  <td class="num">${chip(`${r.pasaron}/${r.total}`, r.pasaron === r.total ? 'Passed' : 'Failed')}</td></tr>`).join('');
+
+// Actividad
+const TIPO = { revision: 'Revisión de PR', e2e: 'Pruebas E2E', matriz: 'Matriz y notas' };
+$('#actividad tbody').innerHTML = D.actividad.slice().reverse().map((a) => `<tr>
+  <td>${lima(a.fecha)}</td><td>${esc(TIPO[a.tipo] ?? a.tipo)}</td><td>${a.pr ? prLink(a.pr) : '—'}</td><td><code>${esc(a.commit)}</code></td>
+  <td>${a.error ? chip('error', 'ROJO') + `<br><span class="muted">${esc(a.error.slice(0, 140))}</span>` : a.semaforo ? chip(`${a.semaforo} · ${a.resultado}`, a.semaforo) : a.runId ? chip(`run ${a.runId}`, 'Passed') : esc(a.resultado)}</td>
+  <td class="num">${dur(a.segundos)}</td><td class="num">${a.costo ? usd(a.costo) : 'USD 0.00'}</td></tr>`).join('');
+
+// Notas
+if (D.notas) {
+  const sec = (t, xs) => xs?.length ? `<p><b>${esc(t)}</b></p><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('#notas').innerHTML = sec('Nuevas funcionalidades', D.notas.nuevas) + sec('Correcciones', D.notas.correcciones) + sec('Problemas conocidos', D.notas.problemas_conocidos);
+} else $('#notasCard').style.display = 'none';
+</script>
+</body>
+</html>

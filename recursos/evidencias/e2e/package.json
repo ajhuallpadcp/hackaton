@@ -1,0 +1,8 @@
+{
+  "name": "e2e-rf-vta-12",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "test": "node casos-rf-vta-12.js" },
+  "dependencies": { "playwright-core": "^1.49.1" }
+}

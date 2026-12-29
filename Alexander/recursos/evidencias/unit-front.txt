@@ -1,0 +1,32 @@
+EVIDENCIA - Pruebas unitarias Front (Vitest) - RF-VTA-12
+Repo: Hackathon-Front-PV, rama certificacion, HEAD bf8e50c
+Comando: npx ng test --watch=false --reporters=verbose
+Fecha: 26/11/2026 23:39
+
+== RESUMEN ==
+ Test Files  65 passed (65)
+      Tests  565 passed (565)
+Fallan: 0
+
+== DETALLE ventas-favoritos.spec.ts ==
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.1 · la barra > CP-001/CP-002: muestra los favoritos en el orden recibido (orden de alta, no alfabético) 529ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.1 · la barra > CP-003: sin favoritos muestra el mensaje del cliente y ningún botón 151ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.1 · la barra > sin conexión o con error al cargar no se muestra la barra ni hay toast 158ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > CP-004: marcar llama al backend y recarga la barra con el nuevo favorito 74ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > CP-005: desmarcar un favorito lo quita de la barra 97ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > CP-007: el clic en la estrella no se propaga (no elige el artículo ni cierra el panel) 123ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > CP-012: si el backend rechaza por el máximo (409) la estrella no cambia y el componente no muestra su propio toast 68ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > ignora un segundo clic mientras la estrella anterior sigue procesándose 83ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.2 y 12.3 · la estrella y el límite > CP-007 (pantalla): la estrella del buscador marca el favorito sin elegir el artículo ni cerrar el panel 671ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.4 · favorito sin precio en la sucursal > CP-020: se ve deshabilitado con la nota y el clic no agrega nada a la venta 78ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-021: agrega una línea con el producto y cantidad 1 95ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-027: reutiliza la fila vacía en vez de dejar una fila en blanco 77ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-022: si el producto ya está en la venta, suma 1 en la misma línea (sin línea repetida) 99ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-023: tres clics seguidos dejan una sola línea con cantidad 3 79ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-025: no hay un tope propio de cantidad (25 clics = cantidad 25) 58ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-026: con una cantidad decimal editada a mano suma 1 (2.5 pasa a 3.5) 50ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > productos distintos van en líneas distintas 43ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.5 · agregar a la venta desde un favorito > CP-024: la línea desde el favorito es igual a la del buscador, incluido el descuento de la lista de precios 55ms
+✓ RF-VTA-12 · Favoritos en Nueva Venta > RF-VTA-12.7 · alcance > CP-035: al editar una venta existente no se muestra la barra ni se piden los favoritos 44ms
+
+Total en ventas-favoritos.spec.ts: 19

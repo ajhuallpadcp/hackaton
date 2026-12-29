@@ -1,0 +1,126 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1e1e1e;font:13px/1.5 'Segoe UI',sans-serif;color:#d6d6d6}
+.pr{width:1100px;padding:18px 22px}
+.cab{font-size:17px;color:#fff;font-weight:600}
+.meta{margin:6px 0 14px;color:#a6a6a6;font-size:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+.active{background:#0078d4;color:#fff}.completed{background:#107c10;color:#fff}
+.hilo{background:#252526;border:1px solid #3c3c3c;border-radius:6px;padding:14px 18px}
+.autor{color:#a6a6a6;font-size:12px;margin-bottom:8px}.autor b{color:#fff}
+h3{margin:4px 0 10px;font-size:16px;color:#fff}h4{color:#fff;margin:14px 0 6px;font-size:14px}
+table{border-collapse:collapse;margin:8px 0;width:100%;font-size:12px}
+th,td{border:1px solid #3c3c3c;padding:4px 7px;vertical-align:top;text-align:left}th{background:#2d2d30;color:#fff}
+code{background:#333;padding:0 4px;border-radius:3px;font-size:11.5px;color:#ce9178}
+a{color:#3794ff}ul{margin:4px 0;padding-left:20px}p{margin:6px 0}
+blockquote{border-left:3px solid #555;margin:8px 0;padding:2px 10px;color:#bbb}
+td:first-child{white-space:nowrap}td code{word-break:break-all}td{max-width:520px}
+sub{color:#8a8a8a}.pie{margin-top:8px;color:#8a8a8a;font-size:11px}
+</style></head><body><div class="pr" id="pr">
+<div class="cab">[DEMO] Prueba del agente de revisión de PR</div>
+<div class="meta"><span class="badge completed">Completado</span>PR 11712 · demo/prueba-revision-pr → desarrollo</div>
+<div class="hilo"><div class="autor"><b>Alexander Junior Huallpa Huaychani</b> (cuenta que usa el agente) · hilo 37476</div><h3>🟡 AMARILLO · Revisión automática de trazabilidad (generada con IA). Una persona decide.</h3>
+<p><strong>Commit</strong> <code>bc7f0c5</code> · RF-VTA-12 (ERS v1.1) · PBI 13963 · bugs 13978</p>
+<p>El PR corrige el permiso del buscador (Bug 13978): <code>GET api/v1/articulos-venta</code> ahora acepta PuntoDeVenta, CrearFactura o CrearBoleta, como aprueba la decisión 5 del diseño, y no vi contradicciones con el ERS ni con AGENTS.md. RF-VTA-12.8 queda en AMARILLO porque el PR solo cubre el acceso al buscador: no pude verificar el código para ver, marcar y desmarcar favoritos, ni hay evidencia de que los casos se hayan ejecutado.</p>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Estado</th>
+<th>Evidencia</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF-VTA-12.1</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code>, <code>pr.json</code></td>
+<td>El PR no toca la barra de favoritos, su orden ni el estado vacío; solo cambia un controlador del buscador.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.2</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no cambia la estrella ni las operaciones de marcar y desmarcar; el permiso para llegar al buscador se evalúa en RF-VTA-12.8.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.3</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no toca el límite de 5 favoritos ni su mensaje.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.4</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no toca cómo se guardan los favoritos por usuario ni su comportamiento entre sucursales.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.5</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no cambia cómo se agrega un producto a la venta desde un favorito.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.6</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no toca la purga ni el filtrado de productos desactivados.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.7</td>
+<td>⚪ N/A</td>
+<td><code>diff.patch</code></td>
+<td>El PR no cambia en qué pantallas se muestra la barra o la estrella.</td>
+</tr>
+<tr>
+<td>RF-VTA-12.8</td>
+<td>🟡 AMARILLO</td>
+<td><code>cambios/src/DataConsulting.PuntoVentaComercial.API/Controllers/ArticuloVenta/ArticuloVentaController.cs:52</code>, <code>cambios/src/DataConsulting.PuntoVentaComercial.API/Controllers/ArticuloVenta/ArticuloVentaController.cs:53</code>, <code>cambios/src/DataConsulting.PuntoVentaComercial.API/Controllers/ArticuloVenta/ArticuloVentaController.cs:54</code>, <code>diseno.md:139</code>, <code>CP-036</code>, <code>CP-037</code>, <code>CP-040</code>, <code>CP-041</code></td>
+<td>Cobertura parcial: el buscador ya admite CrearFactura o CrearBoleta y tiene casos de prueba, pero el controlador de favoritos (ver, marcar y desmarcar) no está en el material revisado.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Impacto</strong></p>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Nivel</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BD</td>
+<td>sin_cambios</td>
+<td>El PR no incluye scripts SQL ni cambios de tablas.</td>
+</tr>
+<tr>
+<td>BACK</td>
+<td>bajo</td>
+<td>Cambia la autorización de <code>GET api/v1/articulos-venta</code> en <code>ArticuloVentaController</code>: usuarios con solo CrearFactura o CrearBoleta pasan a ver los resultados del buscador. <code>/offline</code> sigue exigiendo PuntoDeVenta.</td>
+</tr>
+<tr>
+<td>FRONT</td>
+<td>sin_cambios</td>
+<td>No hay archivos de front en el PR; quienes antes recibían 403 en el buscador de Nueva Venta deberían dejar de recibirlo.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Alertas</strong></p>
+<ul>
+<li>Se amplía el acceso a un endpoint compartido: según su documentación, el buscador devuelve stock y precio vigente y también sirve a Restaurante y a la validación de precios en Ventas. El cambio aplica a cualquier usuario con CrearFactura o CrearBoleta, no solo desde Nueva Venta.</li>
+<li>La decisión 5 del diseño figura aprobada por QA, con confirmación pendiente de Andrea en la próxima revisión del ERS. No contradice el ERS v1.1.</li>
+<li>El Bug 13978 no tiene criterios de aceptación en pbi.md; la corrección se revisó contra CA-8 / RF-VTA-12.8.</li>
+<li>No hay evidencia de ejecución de CP-036, CP-037, CP-040 ni CP-041, y AGENTS.md indica que el back no tiene proyectos de test.</li>
+</ul>
+<p><strong>Preguntas para quien aprueba</strong></p>
+<ul>
+<li>¿El controlador <code>ventas/favoritos</code> ya está en <code>desarrollo</code> y autoriza con CrearFactura o CrearBoleta, como indica el diseño?</li>
+<li>¿Se ejecutaron CP-036, CP-037, CP-040 y CP-041 con este commit? ¿Con qué resultado?</li>
+<li>¿Nueva Venta llama a <code>GET articulos-venta/offline</code> (por ejemplo, al sincronizar el catálogo) con usuarios sin PuntoDeVenta? Si es así, seguirían recibiendo 403 en esa llamada.</li>
+</ul>
+<p><sub>Revisado 2026-12-29 19:34 UTC · 33 s · USD 0.20. Este comentario se actualiza con cada commit nuevo; no aprueba ni bloquea el PR.</sub></p></div>
+<div class="pie">Contenido real del hilo 37476 del PR 11712 en Azure DevOps, leído por la API el 29/12/2026 y renderizado para la presentación.</div>
+</div></body></html>
