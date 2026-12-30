@@ -9,7 +9,9 @@
     "watch": "tsc -w",
     "prestart": "npm run build",
     "start": "func start",
-    "azurite": "azurite --silent --location .azurite --skipApiVersionCheck"
+    "azurite": "azurite --silent --location .azurite --skipApiVersionCheck",
+    "dashboard": "node dashboard/generar.js",
+    "calidad": "npm run build && node dist/src/calidad.js"
   },
   "dependencies": {
     "@azure/functions": "^4.0.0",

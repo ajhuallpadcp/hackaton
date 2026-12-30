@@ -36,18 +36,20 @@ export function armarComentario(t: TrabajoPr, r: ResultadoClaude, wis: { id: num
   if (v.alertas?.length) lineas.push("", "**Alertas**", ...v.alertas.map((a) => `- ${a}`));
   if (v.preguntas?.length) lineas.push("", "**Preguntas para quien aprueba**", ...v.preguntas.map((p) => `- ${p}`));
   lineas.push("", `<sub>Revisado ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${r.segundos} s · USD ${r.costoUsd.toFixed(2)}. ` +
-    "Este comentario se actualiza con cada commit nuevo; no aprueba ni bloquea el PR.</sub>");
+    "Este comentario se actualiza con cada commit nuevo. El agente no aprueba: si alguna regla queda en ROJO, el estado trazabilidad/revision queda en failed hasta que haya evidencia o una persona haga un override justificado.</sub>");
   return lineas.join("\n");
 }
 
 /** Publica un solo comentario por PR: si ya existe (por la marca), lo actualiza. */
-export async function publicarComentario(t: Pick<TrabajoPr, "proyecto" | "repoId" | "pr">, texto: string, marca = config.marca):
+export async function publicarComentario(t: Pick<TrabajoPr, "proyecto" | "repoId" | "pr">, texto: string, marca = config.marca, reactivar = false):
   Promise<{ accion: "publicado" | "actualizado"; threadId: number }> {
   const rp = `git/repositories/${t.repoId}/pullRequests/${t.pr}/threads`;
   const hilos = (await devops.json(t.proyecto, `${rp}?api-version=7.1`)).value ?? [];
   const existente = hilos.find((h: any) => !h.isDeleted && h.comments?.[0]?.content?.includes(marca));
   if (existente) {
     await devops.patch(t.proyecto, `${rp}/${existente.id}/comments/${existente.comments[0].id}?api-version=7.1`, { content: texto });
+    // F9 · Si alguien lo había resuelto y el commit nuevo sigue con alertas, se reactiva (la política exige resolverlo).
+    if (reactivar && existente.status !== "active") await devops.patch(t.proyecto, `${rp}/${existente.id}?api-version=7.1`, { status: 1 });
     return { accion: "actualizado", threadId: existente.id };
   }
   const h = await devops.post(t.proyecto, `${rp}?api-version=7.1`,

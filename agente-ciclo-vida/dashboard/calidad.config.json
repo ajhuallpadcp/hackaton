@@ -1,0 +1,9 @@
+{
+  "_nota": "F9 · Pestaña Calidad. Solo work items [DEMO] (etiqueta hackathon-ia) y PR [DEMO] de los repos Hackathon-*. Datos de demostración.",
+  "personas": {
+    "Alexander Junior Huallpa Huaychani": "Alexander",
+    "Frank Kevin Paz Haychani": "Frank"
+  },
+  "roles": { "Alexander": "QA y pase a producción", "Frank": "Construcción" },
+  "umbrales": { "diasEnQa": 5, "diasBugAbierto": 3 }
+}

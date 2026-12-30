@@ -40,11 +40,11 @@ export function promptSkill(ruta: string, tarea: string): string {
 }
 
 /** claude -p genérico: solo lectura (Read/Grep/Glob), sin MCP, con tope de costo y de tiempo; devuelve el JSON de la respuesta. */
-export function ejecutarClaude<T>(dir: string, prompt: string, valido: (j: any) => boolean):
+export function ejecutarClaude<T>(dir: string, prompt: string, valido: (j: any) => boolean, opciones: { presupuestoUsd?: string } = {}):
   Promise<{ json: T; costoUsd: number; turnos: number; segundos: number; modelo: string }> {
   const args = [
     "-p", "--model", config.claudeModelo, "--output-format", "json",
-    "--max-budget-usd", config.presupuestoUsd,
+    "--max-budget-usd", opciones.presupuestoUsd ?? config.presupuestoUsd,
     "--tools", "Read,Grep,Glob", "--allowedTools", "Read,Grep,Glob",
     "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
   ];

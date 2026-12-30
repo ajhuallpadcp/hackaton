@@ -1,4 +1,42 @@
-# F7 — Despliegue del agente en Azure (propuesta)
+# F7 — Despliegue del agente en Azure
+
+## 0. Lo que se desplegó: arquitectura HÍBRIDA (30/12/2026)
+
+Se eligió un despliegue híbrido en lugar del completo de las secciones 1–5, que quedan como **siguiente etapa** (`infra\main.bicep`). El despliegue híbrido no tiene Container Apps, ACR, Static Web App ni Foundry, y no hay compras en Marketplace.
+
+```
+PR creado / commit ─► Service Hook (x-hook-secret) ─► Function hktraz-func-dcp26 (Flex Consumption, MODO_TRABAJO=encolar)
+                                                       · valida el secreto (referencia a Key Vault)
+                                                       · deduplica por commit (blob estado/claves/, creación atómica)
+                                                       · encola en Storage: revisiones | pruebas | matrices
+                                                                   │
+PC de Alexander: worker `npm.cmd start` (func, MODO_TRABAJO=pc) ◄──┘  escucha las colas con su az login (Entra ID)
+   └─ Claude Code local (skill revision-pr / matriz-release) · Playwright con Edge ─► comentario en el PR / run en Test Plans
+```
+
+| Recurso (grupo `rg-hackathon-trazabilidad`, eastus2) | Nombre | Nota |
+|---|---|---|
+| Function App + plan Flex Consumption (Node 24) | `hktraz-func-dcp26` / `hktraz-plan` | Solo la función HTTP `devops-evento`. |
+| Storage Account (Standard LRS, sin claves) | `hktrazstdcp26` | Colas `revisiones`, `pruebas`, `matrices`; contenedores `estado` y `paquete-funcion`. |
+| Key Vault (RBAC) | `hktraz-kv-dcp26` | `HOOK-SECRET`. Se rotó el 30/12 tras quedar expuesto en una captura, y las versiones anteriores están deshabilitadas. |
+| Identidad administrada | `hktraz-id` | Usada por la Function para Storage, Key Vault y App Insights. |
+| Log Analytics + Application Insights | `hktraz-log` / `hktraz-appi` | Retención de 30 días y tope de ingesta de 1 GB/día. |
+| Presupuesto del grupo | `hktraz-presupuesto` | USD 50/mes, alertas al 50, 80 y 100 %. |
+
+- **Roles:** cada rol tiene como alcance un recurso concreto del grupo, nunca la suscripción ni el grupo entero. La identidad tiene Queue Data Contributor, **Blob Data Contributor** (en lugar de Owner), Key Vault Secrets User y Monitoring Metrics Publisher. El usuario de Alexander tiene Queue Data Contributor, Blob Data Contributor y Key Vault Secrets Officer.
+- **Despliegue:** `az deployment group create --mode Incremental -g rg-hackathon-trazabilidad -f infra/hibrido.bicep`, como despliegue `hktraz-hibrido-1`. El what-if dio 22 Create y 0 Modify/Delete. Etiquetas: `proyecto`, `responsable`, `equipo` y `borrar-despues=2027-01-15`.
+- **PC (`agente-ciclo-vida\local.settings.json`, fuera de git):** `MODO_TRABAJO=pc`, `DRY_RUN=false`, `STORAGE_ACCOUNT=hktrazstdcp26` y `AzureWebJobsStorage__accountName` con la credencial `azurecli`. Este archivo **no guarda ningún secreto**: el HOOK-SECRET solo lo necesita la Function.
+- **Prueba de punta a punta (30/12/2026):** PR **11728** (`demo/f7-prueba-azure` → `desarrollo`).
+  - App Insights registró `Evento recibido … 11728` y `Encolado: PR 11728 @ afa2a4d` a las 05:07:51 UTC.
+  - El worker local publicó el comentario AMARILLO en el hilo **37515** a las 05:08:30, unos **38 s** después del evento, en 26,9 s de IA y con un costo de **USD 0,23**.
+  - Quedó registrado en `estado/revisiones.jsonl` del Storage.
+- **Operación:** solo hace falta una ventana, con `cd D:\Hackaton\agente-ciclo-vida` y `npm.cmd start`, y una sesión de `az login` vigente. Si el PC está apagado, los eventos esperan en la cola.
+- **Para rotar el secreto:** crear una versión nueva en Key Vault, deshabilitar las anteriores, refrescar las referencias (`config/configreferences/appsettings/refresh`) y **detener y arrancar** la Function. En Flex Consumption, un reinicio simple no basta. Después, pegar el valor en los dos Service Hooks.
+- **Limpieza tras el evento:** `az group delete -n rg-hackathon-trazabilidad`, con el OK de Alexander. Al tener soft-delete de 7 días, el Key Vault queda recuperable durante ese tiempo.
+
+---
+
+*Lo que sigue es la propuesta original del despliegue completo (siguiente etapa).*
 
 - **Suscripción:** SUSCRIPCIÓN PRUEBAS HACKATON · `823e3949-7c5f-4e45-9d8c-9ee06090b0a6` (rol Owner por PIM, 8 h por activación). Usar **solo** esta suscripción.
 - **Grupo de recursos único:** `rg-hackathon-trazabilidad` · región sugerida **East US 2** (disponibilidad de Flex Consumption, Container Apps y modelos de Foundry; confirmar antes de crear).

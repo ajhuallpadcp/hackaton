@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const calidad = require('./calidad');
 
 const RAIZ = path.resolve(__dirname, '..');
 const ESTADO = path.join(RAIZ, 'estado');
@@ -21,6 +22,8 @@ const recurso = (prefijo) => { const f = fs.readdirSync(RECURSOS).find((n) => n.
 async function main() {
   const token = execSync('az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv', { windowsHide: true }).toString().trim();
   const get = async (ruta) => { const r = await fetch(`${API}/${ruta}`, { headers: { Authorization: `Bearer ${token}` } }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
+  // Solo consultas: WIQL es POST pero no modifica nada.
+  const post = async (ruta, cuerpo) => { const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
 
   // ── Documentos: reglas, criterios y casos
   const ers = recurso('02-ers-'), casosMd = recurso('04-casos-');
@@ -79,10 +82,19 @@ async function main() {
   });
 
   const todo = [...revisiones, ...actividad];
+  // Solo los runs de RF-VTA-12 (los de la pestaña Calidad son datos de demostración de otros requerimientos)
+  const runsResumen = runs.filter((r) => !/datos de demostración/i.test(r.name)).slice(-8).map((r) => ({ id: r.id, nombre: r.name, fecha: r.completedDate, total: r.totalTests, pasaron: r.passedTests }));
+
+  // ── F9 · Pestaña Calidad (si falla, el resto del dashboard sigue)
+  let vistaCalidad = null;
+  try {
+    vistaCalidad = await calidad.calcular({ get, post, estadoDir: ESTADO, reglasErs: { 'RF-VTA-12': reglas } });
+    vistaCalidad.resumen = calidad.ultimoResumen(ESTADO);
+  } catch (e) { console.error('Pestaña Calidad:', e.message); }
   const datos = {
     generado: new Date().toISOString(), requisito: matriz?.requisito ?? 'RF-VTA-12', version, web: WEB, matrizPr, semaforo: matriz?.semaforo_global ?? null,
     resumen: matriz?.resumen ?? '', notas: matriz?.notas_version ?? null, filas, prs,
-    runs: runs.slice(-8).map((r) => ({ id: r.id, nombre: r.name, fecha: r.completedDate, total: r.totalTests, pasaron: r.passedTests })),
+    runs: runsResumen, calidad: vistaCalidad,
     actividad: todo.sort((a, b) => a.fecha.localeCompare(b.fecha)).map((r) => ({ fecha: r.fecha, tipo: r.tipo ?? 'revision', pr: r.pr, commit: r.commit, resultado: r.resultado,
       semaforo: r.semaforo ?? null, segundos: r.segundos ?? null, costo: r.costoUsd ?? 0, runId: r.runId ?? null, error: r.error ?? null })),
     totales: {
@@ -94,6 +106,6 @@ async function main() {
   const html = plantilla.replace('/*__DATOS__*/null', JSON.stringify(datos).replace(/</g, '\\u003c'));
   fs.writeFileSync(path.join(__dirname, 'index.html'), html, 'utf8');
   fs.writeFileSync(path.join(__dirname, 'datos.json'), JSON.stringify(datos, null, 2), 'utf8');
-  console.log(`Dashboard: ${path.join(__dirname, 'index.html')} · ${filas.length} reglas · ${prs.length} PR · ${datos.actividad.length} eventos · USD ${datos.totales.costo.toFixed(2)}`);
+  console.log(`Dashboard: ${path.join(__dirname, 'index.html')} · ${filas.length} reglas · ${prs.length} PR · ${datos.actividad.length} eventos · USD ${datos.totales.costo.toFixed(2)}${vistaCalidad ? ` · calidad: ${vistaCalidad.requerimientos.length} requerimientos, ${vistaCalidad.totales.aptos} aptos, ${vistaCalidad.alertas.length} alertas` : ''}`);
 }
 main().catch((e) => { console.error('Error generando el dashboard:', e.message); process.exit(1); });

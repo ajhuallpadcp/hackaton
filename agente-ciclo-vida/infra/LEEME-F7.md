@@ -1,6 +1,8 @@
 # F7 · Despliegue del agente — guía de ejecución
 
-Plan, costos y riesgos: `D:\Hackaton\recursos\F7-despliegue.md`. Aquí van los comandos. **Nada de esto se ha ejecutado.**
+> **30/12/2026: se desplegó la variante HÍBRIDA** (`infra\hibrido.bicep`: Function + Storage + Key Vault + App Insights + presupuesto; el worker corre en el PC con `MODO_TRABAJO=pc`). Detalle y prueba de punta a punta: sección 0 de `D:\Hackaton\recursos\F7-despliegue.md`. Lo que sigue (Container Apps, ACR, Foundry) **no se ha ejecutado**: es la siguiente etapa.
+
+Plan, costos y riesgos: `D:\Hackaton\recursos\F7-despliegue.md`. Aquí van los comandos del despliegue completo.
 
 ## Arquitectura en Azure
 ```

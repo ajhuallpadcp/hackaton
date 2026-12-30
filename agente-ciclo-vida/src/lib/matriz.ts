@@ -149,6 +149,6 @@ export function armarComentarioMatriz(t: TrabajoMatriz, m: Matriz, meta: { segun
   sec("Problemas conocidos", m.notas_version.problemas_conocidos);
   if (m.preguntas?.length) l.push("**Preguntas para quien aprueba el pase**", ...m.preguntas.map((q) => `- ${q}`), "");
   l.push(`<sub>Generado ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${meta.segundos} s · USD ${meta.costoUsd.toFixed(2)}. ` +
-    "Este comentario se actualiza con cada commit nuevo del PR. El agente no aprueba ni completa el pase a producción.</sub>");
+    "Este comentario se actualiza con cada commit nuevo del PR. El agente no aprueba ni completa el pase a producción; si una regla queda sin evidencia (ROJO), el estado trazabilidad/revision queda en failed.</sub>");
   return l.join("\n");
 }
