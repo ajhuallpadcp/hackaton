@@ -69,6 +69,48 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
     - No completar el PR 11729 (Demo 2).
     - Confirmar con Andrea la decisión 5 y CP-040/041.
 
+## ESTADO AL 30/12/2026 (para retomar en cualquier PC)
+
+**Hecho:** F1–F10. El agente corre híbrido:
+- **Azure:** Function `hktraz-func-dcp26` (solo encola) + Storage `hktrazstdcp26` + Key Vault + App Insights, en `rg-hackathon-trazabilidad`.
+- **El worker corre en la PC del trabajo (DCPLAPDEV08)** con `npm.cmd start` en `agente-ciclo-vida`. Lista `revisar-pr`, `ejecutar-e2e`, `generar-matriz` y el timer `calidad-diaria`.
+  - **Solo una PC a la vez.** El worker de la otra PC está cerrado.
+  - Si cambias de PC, cierra el worker en esta antes de abrirlo en la otra.
+- **Demo 2 lista:** PR 11729 en **ROJO/failed**.
+  - Commit `4c162fe` (MaxFavoritos 5 → 6) subido el 30/12 a las 14:39 UTC.
+  - El agente respondió en 36 s, por USD 0,26 (hilo 37516): «2 required checks failed».
+  - Captura real `recursos\capturas-reales\20-pr-11729-rojo-failed.png` (y `_completa.png`), puesta en la **diapositiva 34** junto con el texto y las notas. Respaldo: `Hackathon_IA_DCP_final-antes-sync.pptx`.
+  - **No completar el PR 11729.**
+- **Sincronización de esta PC:**
+  - GitHub `65b4cad` traído.
+  - Repos clonados en los mismos commits que la otra PC: Back `demo/f9-quality-gate`, Front `desarrollo`, `_wt-back` 277fa36 y `_wt-front` bf8e50c. El Back está ahora en `4c162fe`.
+  - `.gitignore` raíz corregido (Hackathon-*, _wt-*, local.settings.json, estado, eventos, node_modules, .perfil-capturas). Sin commit; respaldo `.gitignore-antes-sync`.
+  - `local.settings.json` sin HOOK_SECRET; el modo PC no lo necesita.
+
+**Cómo dejar una PC lista:**
+1. `git pull` en `D:\Hackaton`.
+2. Poner los repos Hackathon-* en los commits de arriba.
+3. `npm.cmd install` y `npm.cmd run build` en `agente-ciclo-vida`.
+4. En `local.settings.json`: `MODO_TRABAJO=pc`, `DRY_RUN=false`, `AzureWebJobsStorage__accountName` y `STORAGE_ACCOUNT` = `hktrazstdcp26`, `AZURE_TOKEN_CREDENTIALS=dev`, sin secretos.
+5. `az login` en la suscripción `823e3949-…`.
+6. `npm.cmd start`.
+
+PIM solo hace falta para administrar recursos de Azure, no para el worker.
+
+**Falta:**
+- **El repo de GitHub `ajhuallpadcp/hackaton` es PÚBLICO.** No tiene secretos: se revisaron 446 archivos de los 2 commits y no aparece el HOOK-SECRET vigente, la contraseña de SQL ni patrones de claves. Sí expone datos internos:
+  - el ID de suscripción;
+  - la org `dcpperu`;
+  - la URL de la Function;
+  - 2 correos reales en `scripts\f9-datos-demo.js`;
+  - nombres en las capturas;
+  - actas y guiones.
+
+  Recomendado: pasarlo a **privado** (Settings → General → Danger Zone). Es una decisión de Alexander.
+- Service Hooks: el 30/12 los dos quedaron en «Enabled (restricted)» (`onProbation`) por los fallos de la madrugada (Function detenida), y Azure DevOps retuvo el evento del PR 11736. Alexander los deshabilitó y volvió a habilitar. **Arreglo permanente (30/12):** timer `barrido-pr` en el worker (`src\functions\barridoPr.ts`): al arrancar y cada 2 min lista los PR activos de Hackathon-* y encola los commits de las últimas 6 h sin revisión (o sin matriz si van a produccion). Usa la misma deduplicación que la Function y encola como máximo 3 por pasada. Variables: `BARRIDO_CRON`, `BARRIDO_HORAS`, `BARRIDO_MAX`, `BARRIDO_ACTIVO=false` para apagarlo. No cubre las E2E al completar hacia certificacion (siguen dependiendo del hook).
+- Confirmar con Andrea la decisión 5 y CP-040/041.
+- Reiniciar el worker antes del evento.
+- Después del evento: borrar `rg-hackathon-trazabilidad` (etiqueta borrar-despues=2027-01-15) y los repos Hackathon-*, y rotar la contraseña de SQL.
 ### Notas de seguridad (29/12/2026)
 - Contraseña de SQL quitada del `CLAUDE.md` del Back en `desarrollo` (PR 11716, ahora `$env:SQL_PASSWORD_DEV`). Sigue en el historial (6 commits) y en `appsettings.Development.json` de todas las ramas del Back; no se reescribió historial (requiere OK de Alexander). Recomendado: rotarla y pasar la cadena a user-secrets.
 - HOOK_SECRET y contraseña: 0 apariciones en capturas, evidencias, PPT, guion, guía y dashboard.

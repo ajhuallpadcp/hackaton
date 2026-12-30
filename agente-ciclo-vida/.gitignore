@@ -10,3 +10,6 @@ dashboard/index.html
 dashboard/datos.json
 infra/.build/
 .respaldo-antes-F7/
+infra/.publicar/
+infra/funcion.zip
+infra/.dashboard/

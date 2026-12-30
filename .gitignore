@@ -1,3 +1,13 @@
+# Repos de Azure DevOps clonados y worktrees (no van a GitHub)
+Hackathon-Back-PV/
+Hackathon-Front-PV/
+_wt-*/
+
+# Configuración local, estado y dependencias del agente
+local.settings.json
+**/estado/
+**/eventos/
+**/node_modules/
 
 # Perfil del navegador para capturas (sesión iniciada)
 .perfil-capturas/
