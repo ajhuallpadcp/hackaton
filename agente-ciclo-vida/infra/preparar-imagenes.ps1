@@ -28,6 +28,9 @@ New-Item -ItemType Directory -Force "$build\app", "$build\skills\revision-pr", "
 Copy-Item "$agente\package.json", "$agente\package-lock.json" "$build\app\"
 Copy-Item -Recurse "$agente\dist" "$build\app\dist"
 Get-ChildItem "$build\app\dist" -Recurse -Filter *.map | Remove-Item
+# F11: generador del dashboard para el job de Calidad (sin index.html ni datos.json locales)
+New-Item -ItemType Directory -Force "$build\app\dashboard" | Out-Null
+foreach ($f in 'generar.js', 'calidad.js', 'calidad.config.json', 'plantilla.html') { Copy-Item "$agente\dashboard\$f" "$build\app\dashboard\" }
 Copy-Item "$raiz\.claude\skills\revision-pr\SKILL.md" "$build\skills\revision-pr\"
 Copy-Item "$raiz\.claude\skills\matriz-release\SKILL.md" "$build\skills\matriz-release\"
 Copy-Item "$raiz\AGENTS.md" "$build\recursos\"

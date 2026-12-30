@@ -14,7 +14,7 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 | Extra: crear PR / Test Plan | `{P}/_git/Hackathon-Back-PV/pullrequests` · `{P}/_testPlans/execute?planId=13975&suiteId=13977` |
 
 ## a) La noche anterior
-- [ ] Reiniciar el worker (`Ctrl+C` y `npm.cmd start` en `D:\Hackaton\agente-ciclo-vida`) para que cargue el timer `calidad-diaria`.
+- [ ] Desde F11 el agente corre **100 % en Azure**: el worker del PC queda **cerrado** (es el plan B). Comprobar en App Insights que `hktraz-job-barrido` corre cada 5 min y que el PAT `ADO-PAT` no venció (vence el 06/01/2027).
 - [ ] Regenerar el dashboard: `node dashboard\generar.js`. Abrir `index.html#calidad` y ver la banda «Datos de demostración».
 - [ ] Repasar el PPT completo con el guion Word (`Guion_Presentacion_Hackathon_IA_Alexander.docx`).
 - [ ] Copiar `D:\Hackaton\recursos\capturas-reales\` (19 PNG) a un USB o al escritorio: son el plan B.
@@ -25,7 +25,7 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 ## b) 30 minutos antes (en este orden)
 - [ ] Activar PIM (Owner, 8 h) en «SUSCRIPCIÓN PRUEBAS HACKATON».
 - [ ] En PowerShell: `az login` (si hace falta) y luego `az account show --query id -o tsv`. Debe responder `823e3949-7c5f-4e45-9d8c-9ee06090b0a6`.
-- [ ] `cd D:\Hackaton\agente-ciclo-vida; npm.cmd start`. Deben aparecer `revisar-pr`, `ejecutar-e2e`, `generar-matriz`, el timer `calidad-diaria` y la línea **Host lock lease acquired**. Dejar la ventana abierta y minimizada.
+- [ ] **No** abrir el worker del PC. En App Insights → Logs: `AppRequests | where AppRoleName startswith "hktraz-job" | top 5 by TimeGenerated` → debe haber un `job barrido` de los últimos 5 min.
 - [ ] Abrir las pestañas 1 a 5 en ese orden (tabla de enlaces). En App Insights, rango «Last 30 minutes».
 - [ ] Prueba rápida de que la Function responde (no usa el secreto):
   `Invoke-WebRequest -UseBasicParsing -Method Post -Uri https://hktraz-func-dcp26.azurewebsites.net/api/devops-evento -Body '{}'`
@@ -52,13 +52,13 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 3. **Diapositiva 35 · ¿Apto?** Dashboard, pestaña Calidad.
    **Esperado:** 1 de 4 apto; cada NO APTO dice por qué (sin casos, casos fallidos, bug reabierto).
 
-**Frase de relleno (~30 s):** «Mientras el agente trabaja: la Function de Azure ya validó el evento y lo encoló. Mi PC toma la cola, lee el ERS, el PBI, el Test Plan y el diff, y escribe un solo comentario con un semáforo por regla. Cuesta unos 20 centavos, tiene un tope de 1 dólar y 5 minutos, y no aprueba nada: decide una persona.»
+**Frase de relleno (~30 s):** «Mientras el agente trabaja: la Function de Azure ya validó el evento y lo encoló. Un job de Container Apps toma la cola, lee el ERS, el PBI, el Test Plan y el diff, se los pasa a Azure OpenAI y escribe un solo comentario con un semáforo por regla. Todo corre en Azure, sin mi PC. Cuesta unos 30 centavos, tiene un tope de 1 dólar y 5 minutos, y no aprueba nada: decide una persona.»
 
 ## e) Plan B
 | Falla | Qué hago | Captura real (`D:\Hackaton\recursos\capturas-reales\`) |
 |---|---|---|
 | Sin internet | Sigo con el PPT; cada demo ya tiene su captura. Dashboard local sin red. | `04`, `11`, `07`, `18`, `19`, `14` |
-| Worker caído | `npm.cmd start` de nuevo; la cola de Azure guarda el evento. Mientras tanto, muestro la captura. | `04-pr-11728-hilo-revision-azure.png` |
+| Un job falla (App Insights muestra error) | **Plan B con mi PC:** `MODO_TRABAJO=pc` y `MODO_IA=claude` en `local.settings.json`, `az login` y `npm.cmd start` en `D:\Hackaton\agente-ciclo-vida`. La cola guarda el evento. Mientras tanto, muestro la captura. Pasos en `recursos\F7-despliegue.md`. | `04-pr-11728-hilo-revision-azure.png` |
 | Azure lento (> 2 min) | Sigo con la Demo 2 y vuelvo al PR al final. | `11-app-insights-evento-pr-11728.png` |
 | El comentario no llega | Reviso App Insights y la ventana del worker; muestro hilos reales. | `01`, `02`, `03`, `04` (hilos 37476 / 37482 / 37483 / 37515) |
 | Azure DevOps pide login | Inicio sesión yo (nunca en pantalla compartida con la contraseña visible) o uso capturas. | `05-pr-11729-gate-politicas.png`, `07-pr-11729-completar-exige-override.png`, `08-run-1000753-8-de-8.png` |
@@ -70,11 +70,12 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 4. **¿Mide a las personas?** No. Mide la calidad por requerimiento: reglas con prueba, casos y bugs. Por autor no hay ranking.
 5. **¿Los datos son reales?** La pestaña Calidad usa datos de demostración (work items [DEMO]) y lo dice. El caso RF-VTA-12 es una corrida real con datos ficticios.
 6. **¿API simulada? ¿Y CP-037?** El 8/8 es con API simulada. CP-037 con la BD real sigue pendiente: por eso la regla 12.8 queda en AMARILLO y el Bug 13978 sigue abierto.
-7. **¿Por qué híbrido?** La Function recibe eventos 24/7 y la cola no pierde nada. Claude Code corre en el PC con la licencia del equipo: costo casi cero y sin modelo nuevo en Azure.
-8. **¿Qué sigue?** El worker en Azure con Microsoft Foundry (24/7 sin PC), mutation testing y diagnóstico de causa raíz.
+7. **¿Depende de tu PC?** No. Desde F11 corre 100 % en Azure: Function → colas → Container Apps Jobs con Azure OpenAI (sin claves, identidad administrada), todo cobrado en la suscripción. Mi PC con Claude Code es solo el plan B. Se comparó la calidad: coincide en lo que bloquea y es algo más permisivo en un AMARILLO.
+8. **¿Qué sigue?** Mutation testing, diagnóstico de causa raíz y E2E contra una API real de certificación.
 
 ## g) Después del evento
-- [ ] Abandonar los PR 11714, 11715, 11728, 11729 y el de la Demo 1 (sin completarlos).
+- [ ] Abandonar los PR 11714, 11715, 11728, 11729, 11749, 11750, 11751 y el de la Demo 1 (sin completarlos).
+- [ ] Revocar el PAT `hktraz-agente` (Azure DevOps → User settings → Personal access tokens).
 - [ ] Repos Hackathon-Back-PV y Hackathon-Front-PV: se borran (decisión del 29/12). Antes, quitar las políticas 426–437 si se conservan.
 - [ ] Work items [DEMO] (PBI 13963, 14227–14230, bugs, casos, Test Plan 13975): decidir si se cierran o se borran.
 - [ ] Borrar los Service Hooks que apuntan a `hktraz-func-dcp26`.

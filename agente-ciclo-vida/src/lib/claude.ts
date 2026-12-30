@@ -1,6 +1,7 @@
 import { spawn, execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { config } from "./config";
+import { ejecutarAzureOpenai } from "./azureOpenai";
 
 export type Revision = {
   semaforo_global: "VERDE" | "AMARILLO" | "ROJO";
@@ -42,6 +43,8 @@ export function promptSkill(ruta: string, tarea: string): string {
 /** claude -p genérico: solo lectura (Read/Grep/Glob), sin MCP, con tope de costo y de tiempo; devuelve el JSON de la respuesta. */
 export function ejecutarClaude<T>(dir: string, prompt: string, valido: (j: any) => boolean, opciones: { presupuestoUsd?: string } = {}):
   Promise<{ json: T; costoUsd: number; turnos: number; segundos: number; modelo: string }> {
+  // F11 · MODO_IA=azure-openai: mismo prompt (skill), misma validación del JSON y mismo tope de costo.
+  if (config.modoIa === "azure-openai") return ejecutarAzureOpenai<T>(dir, prompt, valido, opciones);
   const args = [
     "-p", "--model", config.claudeModelo, "--output-format", "json",
     "--max-budget-usd", opciones.presupuestoUsd ?? config.presupuestoUsd,

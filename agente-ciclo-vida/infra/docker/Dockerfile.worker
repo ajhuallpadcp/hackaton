@@ -1,21 +1,24 @@
-# Imagen de los jobs de IA: job-revision-pr (COLA=revisiones) y job-matriz (COLA=matrices).
-# Contexto de build: infra/.build (lo arma infra/preparar-imagenes.ps1, solo con archivos permitidos).
+# Imagen de los jobs de IA y de Calidad: hktraz-job-revision (COLA=revisiones), hktraz-job-matriz (COLA=matrices)
+# y hktraz-job-calidad (COLA=calidad, programado). Contexto de build: infra/.build (lo arma infra/preparar-imagenes.ps1).
+# F11: la IA en la nube es Azure OpenAI (MODO_IA=azure-openai). Claude Code CLI es opcional (INSTALAR_CLAUDE=true).
 FROM node:22-bookworm-slim
 
-# CLI de Claude Code (usa el modelo desplegado en Microsoft Foundry; ver variables en main.bicep).
-ARG CLAUDE_CODE_VERSION=latest
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} && npm cache clean --force
+ARG INSTALAR_CLAUDE=false
+RUN if [ "$INSTALAR_CLAUDE" = "true" ]; then npm install -g @anthropic-ai/claude-code && npm cache clean --force; fi
 
 WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY app/dist ./dist
+COPY app/dashboard ./dashboard
 COPY skills ./skills
 COPY recursos ./recursos
 
 ENV NODE_ENV=production \
     MODO_TRABAJO=worker \
+    MODO_IA=azure-openai \
     ESTADO_DIR=/tmp/estado \
+    DASHBOARD_SALIDA=/tmp/dashboard \
     SKILL_REVISION_PR=/app/skills/revision-pr/SKILL.md \
     SKILL_MATRIZ=/app/skills/matriz-release/SKILL.md \
     RECURSOS_DIR=/app/recursos \

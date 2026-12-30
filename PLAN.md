@@ -69,13 +69,39 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
     - No completar el PR 11729 (Demo 2).
     - Confirmar con Andrea la decisión 5 y CP-040/041.
 
+- [x] **F11. Agente 100 % en Azure, sin el PC** (hecho el 30/12/2026). Detalle completo en `recursos\F7-despliegue.md` (sección F11) y la comparación de IA en `recursos\08-comparacion-ia-claude-vs-azure-openai.md`.
+  - **IA en Azure OpenAI:** `hktraz-aoai-dcp26`, despliegue `gpt-5-5` (gpt-5.5, Global Standard, 100 K TPM, sin claves). `MODO_IA=claude|azure-openai`: **en la nube siempre `azure-openai`**; `claude` solo para el plan B en el PC.
+    - Comparación en DRY_RUN: PR 11729 ROJO en los dos; PR 11712 AMARILLO (Claude) vs VERDE (Azure OpenAI).
+    - Azure OpenAI no es claramente peor: algo más permisivo, menos alertas, ~30 % más caro.
+  - **Worker en la nube:** ACR `hktrazacrdcp26` + entorno `hktraz-cae` + jobs `hktraz-job-revision`, `-e2e`, `-matriz` (por cola, KEDA con `hktraz-id`), `-calidad` (12:00 UTC) y `-barrido` (cada 5 min).
+    - Azure DevOps se accede con el PAT `hktraz-agente`, guardado como `ADO-PAT` en Key Vault. **Vence el 06/01/2027.**
+    - IaC: `infra\nube.bicep`, desplegado como `hktraz-nube-1`, `-2a` y `-2b`. Todo Create, 0 Modify/Delete.
+  - **Prueba sin el PC** (worker local cerrado), sin completar ningún PR:
+    - PR 11749 → desarrollo: VERDE, 37,6 s, USD 0,30.
+    - PR 11750 → certificacion: AMARILLO, USD 0,56; E2E **8/8, run 1000762**, 71 s. La E2E se encoló a mano porque la Function solo la dispara al completar.
+    - PR 11751 → produccion: matriz AMARILLO, USD 0,33.
+    - Job de Calidad: dashboard en Blob `estado/dashboard/`.
+    - Trazas en App Insights (`AppRoleName startswith "hktraz-job"`).
+  - **Prueba inválida:** PR 11746–11748, abandonados (rama sin commit padre). El run 1000761 quedó marcado como «NO válido».
+  - **Plan B:** volver a `MODO_TRABAJO=pc` en el PC (pasos en `F7-despliegue.md`).
+
 ## ESTADO AL 30/12/2026 (para retomar en cualquier PC)
 
-**Hecho:** F1–F10. El agente corre híbrido:
-- **Azure:** Function `hktraz-func-dcp26` (solo encola) + Storage `hktrazstdcp26` + Key Vault + App Insights, en `rg-hackathon-trazabilidad`.
-- **El worker corre en la PC del trabajo (DCPLAPDEV08)** con `npm.cmd start` en `agente-ciclo-vida`. Lista `revisar-pr`, `ejecutar-e2e`, `generar-matriz` y el timer `calidad-diaria`.
-  - **Solo una PC a la vez.** El worker de la otra PC está cerrado.
-  - Si cambias de PC, cierra el worker en esta antes de abrirlo en la otra.
+**Hecho:** F1–F11. **El agente corre 100 % en Azure** (F11). El PC ya no hace falta:
+- **Azure (`rg-hackathon-trazabilidad`):**
+  - Function `hktraz-func-dcp26` (recibe y encola).
+  - Colas en `hktrazstdcp26`.
+  - Container Apps Jobs `hktraz-job-*` (revisión, E2E, matriz, calidad, barrido).
+  - Azure OpenAI `hktraz-aoai-dcp26`.
+  - Key Vault (`HOOK-SECRET`, `ADO-PAT`), App Insights y presupuesto de USD 50.
+- **Worker del PC (DCPLAPDEV08): CERRADO.** Solo es el plan B (`MODO_TRABAJO=pc`, `MODO_IA=claude`). Si se abre, pausar antes los jobs por cola o aceptar que compitan por los mensajes.
+- **Renovar el PAT antes del 06/01/2027** si el agente sigue en uso. Pasos:
+  1. Crear un PAT nuevo con los mismos scopes.
+  2. Guardarlo en Key Vault como una versión nueva de `ADO-PAT`.
+  3. Los jobs lo leen en la siguiente ejecución.
+- **Para cambiar el código de los jobs:**
+  1. `infra\preparar-imagenes.ps1 -Acr hktrazacrdcp26 -Tag vN`.
+  2. Desplegar `infra\nube.bicep` con `crearIa=false crearWorker=false crearJobs=true imagenWorker=…:vN`. Este paso es un **Modify** de los jobs: hacer antes el what-if.
 - **Demo 2 lista:** PR 11729 en **ROJO/failed**.
   - Commit `4c162fe` (MaxFavoritos 5 → 6) subido el 30/12 a las 14:39 UTC.
   - El agente respondió en 36 s, por USD 0,26 (hilo 37516): «2 required checks failed».
@@ -87,7 +113,7 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
   - `.gitignore` raíz corregido (Hackathon-*, _wt-*, local.settings.json, estado, eventos, node_modules, .perfil-capturas). Sin commit; respaldo `.gitignore-antes-sync`.
   - `local.settings.json` sin HOOK_SECRET; el modo PC no lo necesita.
 
-**Cómo dejar una PC lista:**
+**Cómo dejar una PC lista (solo para el plan B desde F11):**
 1. `git pull` en `D:\Hackaton`.
 2. Poner los repos Hackathon-* en los commits de arriba.
 3. `npm.cmd install` y `npm.cmd run build` en `agente-ciclo-vida`.
@@ -109,8 +135,8 @@ PIM solo hace falta para administrar recursos de Azure, no para el worker.
   Recomendado: pasarlo a **privado** (Settings → General → Danger Zone). Es una decisión de Alexander.
 - Service Hooks: el 30/12 los dos quedaron en «Enabled (restricted)» (`onProbation`) por los fallos de la madrugada (Function detenida), y Azure DevOps retuvo el evento del PR 11736. Alexander los deshabilitó y volvió a habilitar. **Arreglo permanente (30/12):** timer `barrido-pr` en el worker (`src\functions\barridoPr.ts`): al arrancar y cada 2 min lista los PR activos de Hackathon-* y encola los commits de las últimas 6 h sin revisión (o sin matriz si van a produccion). Usa la misma deduplicación que la Function y encola como máximo 3 por pasada. Variables: `BARRIDO_CRON`, `BARRIDO_HORAS`, `BARRIDO_MAX`, `BARRIDO_ACTIVO=false` para apagarlo. No cubre las E2E al completar hacia certificacion (siguen dependiendo del hook).
 - Confirmar con Andrea la decisión 5 y CP-040/041.
-- Reiniciar el worker antes del evento.
-- Después del evento: borrar `rg-hackathon-trazabilidad` (etiqueta borrar-despues=2027-01-15) y los repos Hackathon-*, y rotar la contraseña de SQL.
+- Antes del evento: ya no hay que reiniciar el worker del PC (F11). Basta con revisar en App Insights que `hktraz-job-barrido` corre cada 5 min.
+- Después del evento: borrar `rg-hackathon-trazabilidad` (etiqueta borrar-despues=2027-01-15; incluye Azure OpenAI, ACR y jobs), revocar el PAT `hktraz-agente` y borrar los repos Hackathon-*. Rotar la contraseña de SQL.
 ### Notas de seguridad (29/12/2026)
 - Contraseña de SQL quitada del `CLAUDE.md` del Back en `desarrollo` (PR 11716, ahora `$env:SQL_PASSWORD_DEV`). Sigue en el historial (6 commits) y en `appsettings.Development.json` de todas las ramas del Back; no se reescribió historial (requiere OK de Alexander). Recomendado: rotarla y pasar la cadena a user-secrets.
 - HOOK_SECRET y contraseña: 0 apariciones en capturas, evidencias, PPT, guion, guía y dashboard.

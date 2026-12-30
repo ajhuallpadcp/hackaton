@@ -8,7 +8,9 @@ const { execSync } = require('child_process');
 const calidad = require('./calidad');
 
 const RAIZ = path.resolve(__dirname, '..');
-const ESTADO = path.join(RAIZ, 'estado');
+const ESTADO = process.env.ESTADO_DIR || path.join(RAIZ, 'estado');
+// F11: en el job de Calidad (contenedor) la salida va a una carpeta escribible y luego a Blob.
+const SALIDA = process.env.DASHBOARD_SALIDA || __dirname;
 const RECURSOS = process.env.RECURSOS_DIR || 'D:\\Hackaton\\recursos';
 const ORG = 'dcpperu', PROYECTO = 'DCP - Punto de Venta Comercial ERPSCOP';
 const PLAN = Number(process.env.TEST_PLAN_ID || 13975), SUITE = Number(process.env.TEST_SUITE_ID || 13977);
@@ -20,10 +22,13 @@ const jsonl = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').f
 const recurso = (prefijo) => { const f = fs.readdirSync(RECURSOS).find((n) => n.startsWith(prefijo) && n.endsWith('.md')); return f ? fs.readFileSync(path.join(RECURSOS, f), 'utf8') : ''; };
 
 async function main() {
-  const token = execSync('az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv', { windowsHide: true }).toString().trim();
-  const get = async (ruta) => { const r = await fetch(`${API}/${ruta}`, { headers: { Authorization: `Bearer ${token}` } }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
+  // F11: en Azure (job de Calidad) el PAT llega como secreto de Key Vault; en el PC, la sesión de Azure CLI.
+  const auth = process.env.ADO_PAT
+    ? `Basic ${Buffer.from(`:${process.env.ADO_PAT}`).toString('base64')}`
+    : `Bearer ${execSync('az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv', { windowsHide: true }).toString().trim()}`;
+  const get = async (ruta) => { const r = await fetch(`${API}/${ruta}`, { headers: { Authorization: auth } }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
   // Solo consultas: WIQL es POST pero no modifica nada.
-  const post = async (ruta, cuerpo) => { const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
+  const post = async (ruta, cuerpo) => { const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: { Authorization: auth, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }); if (!r.ok) throw new Error(`${ruta} -> ${r.status}`); return r.json(); };
 
   // ── Documentos: reglas, criterios y casos
   const ers = recurso('02-ers-'), casosMd = recurso('04-casos-');
@@ -83,7 +88,7 @@ async function main() {
 
   const todo = [...revisiones, ...actividad];
   // Solo los runs de RF-VTA-12 (los de la pestaña Calidad son datos de demostración de otros requerimientos)
-  const runsResumen = runs.filter((r) => !/datos de demostración/i.test(r.name)).slice(-8).map((r) => ({ id: r.id, nombre: r.name, fecha: r.completedDate, total: r.totalTests, pasaron: r.passedTests }));
+  const runsResumen = runs.filter((r) => !/datos de demostración/i.test(r.name)).slice(-8).map((r) => ({ id: r.id, nombre: r.name, fecha: r.completedDate, total: r.totalTests, pasaron: r.passedTests, comentario: r.comment ?? '' }));
 
   // ── F9 · Pestaña Calidad (si falla, el resto del dashboard sigue)
   let vistaCalidad = null;
@@ -104,8 +109,9 @@ async function main() {
   };
   const plantilla = fs.readFileSync(path.join(__dirname, 'plantilla.html'), 'utf8');
   const html = plantilla.replace('/*__DATOS__*/null', JSON.stringify(datos).replace(/</g, '\\u003c'));
-  fs.writeFileSync(path.join(__dirname, 'index.html'), html, 'utf8');
-  fs.writeFileSync(path.join(__dirname, 'datos.json'), JSON.stringify(datos, null, 2), 'utf8');
-  console.log(`Dashboard: ${path.join(__dirname, 'index.html')} · ${filas.length} reglas · ${prs.length} PR · ${datos.actividad.length} eventos · USD ${datos.totales.costo.toFixed(2)}${vistaCalidad ? ` · calidad: ${vistaCalidad.requerimientos.length} requerimientos, ${vistaCalidad.totales.aptos} aptos, ${vistaCalidad.alertas.length} alertas` : ''}`);
+  fs.mkdirSync(SALIDA, { recursive: true });
+  fs.writeFileSync(path.join(SALIDA, 'index.html'), html, 'utf8');
+  fs.writeFileSync(path.join(SALIDA, 'datos.json'), JSON.stringify(datos, null, 2), 'utf8');
+  console.log(`Dashboard: ${path.join(SALIDA, 'index.html')} · ${filas.length} reglas · ${prs.length} PR · ${datos.actividad.length} eventos · USD ${datos.totales.costo.toFixed(2)}${vistaCalidad ? ` · calidad: ${vistaCalidad.requerimientos.length} requerimientos, ${vistaCalidad.totales.aptos} aptos, ${vistaCalidad.alertas.length} alertas` : ''}`);
 }
 main().catch((e) => { console.error('Error generando el dashboard:', e.message); process.exit(1); });

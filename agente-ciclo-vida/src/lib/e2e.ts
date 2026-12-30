@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { basename, extname, join, normalize } from "node:path";
 import { promisify } from "node:util";
 import { config } from "./config";
-import { devops, token } from "./devops";
+import { autorizacion, devops } from "./devops";
 import { usaIdentidad } from "./nube";
 
 const sh = promisify(exec);
@@ -77,9 +77,9 @@ async function clonarFront(t: TrabajoE2e, log: (s: string) => void) {
   const limpiar = () => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* temporal */ } };
   try {
     const url = `https://dev.azure.com/${config.organizacion}/${encodeURIComponent(config.proyectoNombre)}/_git/${config.frontRepo}`;
-    const envGit = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.extraheader", GIT_CONFIG_VALUE_0: `AUTHORIZATION: bearer ${await token()}`, GIT_TERMINAL_PROMPT: "0" };
+    const envGit = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.extraheader", GIT_CONFIG_VALUE_0: `AUTHORIZATION: ${await autorizacion()}`, GIT_TERMINAL_PROMPT: "0" };
     const git = await correr("git", ["clone", "--depth", "1", "--branch", "certificacion", "--single-branch", url, dir], { cwd: tmpdir(), env: envGit, timeoutMs: 3 * 60_000 });
-    if (git.codigo !== 0) throw new Error(`git clone del Front falló (código ${git.codigo}): ${git.salida.replace(/bearer \S+/gi, "bearer ***").slice(-400)}`);
+    if (git.codigo !== 0) throw new Error(`git clone del Front falló (código ${git.codigo}): ${git.salida.replace(/(bearer|basic) \S+/gi, "$1 ***").slice(-400)}`);
     log("Front clonado; instalando dependencias (npm ci)…");
     const npm = await correr("npm", ["ci", "--include=dev", "--no-audit", "--no-fund", "--loglevel=error"], { cwd: dir, timeoutMs: 8 * 60_000 });
     if (npm.codigo !== 0) throw new Error(`npm ci del Front falló: ${npm.salida.slice(-600)}`);

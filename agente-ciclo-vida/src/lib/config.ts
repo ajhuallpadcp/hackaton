@@ -35,6 +35,17 @@ export const config = {
   frontRepo: env("FRONT_REPO", "Hackathon-Front-PV"),
   proyectoNombre: env("DEVOPS_PROYECTO", "DCP - Punto de Venta Comercial ERPSCOP"),
 
+  // ── F11: proveedor de IA. "claude" = Claude Code CLI (lee la carpeta con Read/Grep/Glob);
+  //    "azure-openai" = Azure OpenAI con identidad administrada (el contexto va dentro del mensaje).
+  modoIa: env("MODO_IA", "claude") as "claude" | "azure-openai",
+  aoaiEndpoint: env("AZURE_OPENAI_ENDPOINT").replace(/\/+$/, ""),
+  aoaiDespliegue: env("AZURE_OPENAI_DEPLOYMENT", "gpt-5-5"),
+  aoaiEsfuerzo: env("AZURE_OPENAI_REASONING", "medium"), // low | medium | high
+  // Precio por millón de tokens (USD) para calcular el costo y respetar PRESUPUESTO_USD. gpt-5.5 Global Standard.
+  aoaiPrecioEntrada: Number(env("AZURE_OPENAI_PRECIO_ENTRADA", "5")),
+  aoaiPrecioSalida: Number(env("AZURE_OPENAI_PRECIO_SALIDA", "30")),
+  aoaiMaxSalida: Number(env("AZURE_OPENAI_MAX_SALIDA", "12000")),
+
   // ── F5: matriz de trazabilidad al crear un PR hacia producción
   marcaMatriz: "<!-- trazabilidad:matriz -->",
   rotuloMatriz: "Matriz de trazabilidad y notas de versión (generadas automáticamente). Una persona decide; el agente no aprueba ni completa este PR.",

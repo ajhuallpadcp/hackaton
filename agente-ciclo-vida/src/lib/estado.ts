@@ -96,7 +96,7 @@ export async function leerRegistro(nombre: string): Promise<any[]> {
 export function actualizarDashboard(): void {
   if (enNube && !enPc) return;
   try {
-    const hijo = spawn(process.execPath, [join(CARPETA_ESTADO, "..", "dashboard", "generar.js")], { windowsHide: true, stdio: "ignore", detached: false });
+    const hijo = spawn(process.execPath, [join(__dirname, "..", "..", "..", "dashboard", "generar.js")], { windowsHide: true, stdio: "ignore", detached: false });
     hijo.on("error", () => undefined);
   } catch { /* opcional */ }
 }

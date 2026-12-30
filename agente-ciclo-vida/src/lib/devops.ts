@@ -24,12 +24,19 @@ export async function token(): Promise<string> {
   return cache.token;
 }
 
+/** Cabecera Authorization. F11: en los Container Apps Jobs, ADO_PAT llega como secreto de Key Vault (nunca en archivos). */
+export async function autorizacion(): Promise<string> {
+  const pat = process.env.ADO_PAT;
+  if (pat) return `Basic ${Buffer.from(`:${pat}`).toString("base64")}`;
+  return `Bearer ${await token()}`;
+}
+
 const base = (proyecto: string) => `https://dev.azure.com/${config.organizacion}/${encodeURIComponent(proyecto)}/_apis`;
 
 async function llamar(metodo: string, url: string, cuerpo?: unknown): Promise<Response> {
   const r = await fetch(url, {
     method: metodo,
-    headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+    headers: { Authorization: await autorizacion(), "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
   if (!r.ok) throw new Error(`${metodo} ${url.split("?")[0]} -> ${r.status} ${(await r.text()).slice(0, 300)}`);
@@ -57,7 +64,7 @@ export const devops = {
     const u = `${base(proyecto)}/${ruta}`;
     const r = await fetch(u, {
       method: "POST",
-      headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/octet-stream" },
+      headers: { Authorization: await autorizacion(), "Content-Type": "application/octet-stream" },
       body: new Uint8Array(datos),
     });
     if (!r.ok) throw new Error(`POST ${u.split("?")[0]} -> ${r.status} ${(await r.text()).slice(0, 300)}`);

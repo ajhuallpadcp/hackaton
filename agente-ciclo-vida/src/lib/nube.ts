@@ -52,6 +52,22 @@ export async function agregarLinea(nombre: string, linea: string): Promise<void>
   await ab.appendBlock(Buffer.from(linea, "utf8"), Buffer.byteLength(linea, "utf8"));
 }
 
+/** F11 · Copia a una carpeta local los blobs de esos prefijos (para que el dashboard lea el estado de la nube). */
+export async function descargarPrefijos(prefijos: string[], carpeta: string): Promise<number> {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const { dirname, join } = await import("node:path");
+  let n = 0;
+  for (const prefijo of prefijos) {
+    for await (const b of contenedorEstado().listBlobsFlat({ prefix: prefijo })) {
+      const destino = join(carpeta, ...b.name.split("/"));
+      mkdirSync(dirname(destino), { recursive: true });
+      writeFileSync(destino, await contenedorEstado().getBlobClient(b.name).downloadToBuffer());
+      n++;
+    }
+  }
+  return n;
+}
+
 /** Texto de un blob; null si no existe. */
 export async function leerBlob(nombre: string): Promise<string | null> {
   try {

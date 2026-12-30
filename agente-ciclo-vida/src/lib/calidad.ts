@@ -9,7 +9,8 @@ import { ejecutarClaude } from "./claude";
 import { CARPETA_ESTADO, guardarArchivo } from "./estado";
 
 const ejecutar = promisify(execFile);
-const GENERADOR = join(CARPETA_ESTADO, "..", "dashboard", "generar.js");
+// dist/src/lib -> raíz del proyecto (en el PC y en la imagen /app)
+export const GENERADOR = join(__dirname, "..", "..", "..", "dashboard", "generar.js");
 export const PRESUPUESTO_RESUMEN_USD = process.env.PRESUPUESTO_RESUMEN_USD ?? "0.30";
 
 export type ResumenCalidad = { semana: string; generado: string; estado: string[]; faltaProbar: string[]; riesgos: string[]; costoUsd: number; segundos: number; modelo: string };

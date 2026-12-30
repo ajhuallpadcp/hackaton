@@ -1,6 +1,98 @@
 # F7 — Despliegue del agente en Azure
 
-## 0. Lo que se desplegó: arquitectura HÍBRIDA (30/12/2026)
+## F11. Agente 100 % en Azure, sin el PC (30/12/2026)
+
+Desde F11 el agente **no depende del PC**. La Function sigue recibiendo los eventos y los jobs de Container Apps hacen el trabajo. La IA es **Azure OpenAI** y se cobra en la suscripción `823e3949-…`, sin Marketplace ni Foundry con Claude.
+
+```
+PR creado / commit ─► Service Hook (x-hook-secret) ─► Function hktraz-func-dcp26 (MODO_TRABAJO=encolar)
+                                                        · valida el secreto (Key Vault) · deduplica por commit · encola
+                                                                    │  colas de hktrazstdcp26: revisiones | pruebas | matrices
+                                                                    ▼  (KEDA, identidad administrada hktraz-id)
+Entorno hktraz-cae (Container Apps, Consumption) ── imágenes de hktrazacrdcp26 (ACR Basic)
+   ├─ hktraz-job-revision  (cola revisiones, 0,5 vCPU)  ─► Azure OpenAI hktraz-aoai-dcp26 / gpt-5-5 ─► hilo + estado en el PR
+   ├─ hktraz-job-e2e       (cola pruebas, 2 vCPU, Chromium/Playwright) ─► run en Test Plans + hilo en el PR
+   ├─ hktraz-job-matriz    (cola matrices, 0,5 vCPU) ─► Azure OpenAI ─► matriz y notas de versión en el PR a produccion
+   ├─ hktraz-job-calidad   (programado 12:00 UTC) ─► métricas, resumen semanal y dashboard en Blob estado/dashboard/
+   └─ hktraz-job-barrido   (programado cada 5 min) ─► respaldo de los Service Hooks: encola commits sin revisión
+Azure DevOps: los jobs usan el PAT ADO-PAT de Key Vault (secreto de Container Apps con referencia a Key Vault; nunca en archivos).
+Trazas: cada job envía a hktraz-appi un request «job <cola>» y sus líneas de log como traces (AppRoleName = nombre del job).
+```
+
+| Recurso nuevo (todo en `rg-hackathon-trazabilidad`) | Nombre | Nota |
+|---|---|---|
+| Azure OpenAI (S0, sin claves: `disableLocalAuth`) | `hktraz-aoai-dcp26` | Despliegue `gpt-5-5` = gpt-5.5 2026-04-24, **Global Standard** (pago por uso, no PTU), 100 K TPM, sin auto-actualización. |
+| Roles | — | *Cognitive Services OpenAI User* para `hktraz-id` y para el usuario de Alexander (comparación desde el PC). *AcrPull* para `hktraz-id`. Alcance: solo cada recurso. |
+| Container Registry Basic | `hktrazacrdcp26` | Sin admin. Imágenes `agente-worker:v2` (Node 22, sin Claude Code) y `agente-e2e:v1` (Playwright de Microsoft, Chromium). Se construyen con ACR Tasks: `infra\preparar-imagenes.ps1 -Acr hktrazacrdcp26 -Tag vN`. |
+| Entorno de Container Apps | `hktraz-cae` | Perfil Consumption, logs en `hktraz-log`. |
+| 5 Container Apps Jobs | `hktraz-job-revision`, `-e2e`, `-matriz`, `-calidad`, `-barrido` | Un mensaje por ejecución, sin reintentos automáticos. Topes: USD 1 por revisión y 5 min de IA. |
+| Secreto | `ADO-PAT` en `hktraz-kv-dcp26` | PAT `hktraz-agente` creado por API con la sesión de Alexander. Vence el **06/01/2027**. Scopes: Code read & write + status, Work Items read & write, Test Management read & write. |
+
+- **IaC:** `agente-ciclo-vida\infra\nube.bicep`. Solo crea recursos; los existentes se referencian con `existing`. Se aplicó en 3 despliegues Incremental:
+  - `hktraz-nube-1` (Azure OpenAI): what-if de **4 Create**.
+  - `hktraz-nube-2a` (ACR, entorno y AcrPull): **3 Create**.
+  - `hktraz-nube-2b` (jobs): **5 Create**.
+  - En los tres: **0 Modify/Delete** y 0 cambios fuera del grupo.
+  - Parámetros: `crearIa`, `crearWorker` y `crearJobs`. Por ejemplo, para actualizar solo los jobs: `crearIa=false crearWorker=false crearJobs=true`.
+- **Código:**
+  - `MODO_IA=claude|azure-openai` (`src\lib\azureOpenai.ts`): misma skill, mismo JSON validado y mismo tope de costo. El contexto va en el mensaje, recortado según el presupuesto.
+  - `ADO_PAT` (`src\lib\devops.ts`) para la API y el `git clone`.
+  - `COLA=calidad|barrido` en `src\worker.ts`.
+  - Telemetría de los jobs en `src\lib\telemetria.ts`.
+  - **En la nube siempre `MODO_IA=azure-openai`**; `claude` queda solo para el plan B en el PC.
+- **Comparación de calidad:** `recursos\08-comparacion-ia-claude-vs-azure-openai.md`. No es claramente peor: coincide en el ROJO del PR 11729 y es algo más permisiva en un AMARILLO.
+- **Costo mensual estimado:** USD 9–20. Detalle:
+  - ACR Basic: ~USD 5.
+  - Container Apps: < USD 2, porque cobra por segundo de uso y la capa gratuita cubre casi todo.
+  - Azure OpenAI: ~USD 0,30–0,55 por revisión o matriz. Con 20–30 al mes, unos USD 6–15.
+  - Lo demás (Function, Storage, Key Vault, logs): < USD 2.
+  - El presupuesto `hktraz-presupuesto` de USD 50 sigue activo.
+
+### Prueba de punta a punta sin el PC (30/12/2026, worker local cerrado)
+
+Rama `demo/f11-nube-202612302244` (commit 9b10423, desde `desarrollo`). PR creados a las 22:44:30 UTC. **Ninguno se completó.**
+
+| PR | Qué disparó | Resultado | Tiempo (desde el evento) | Costo |
+|---|---|---|---|---|
+| 11749 → `desarrollo` | Revisión (`hktraz-job-revision`) | 🟢 VERDE, estado `succeeded`, hilo 37581 | 37,6 s de IA. Esperó en cola a que terminara la revisión de 11750 (un job a la vez); listo a las 22:47:57, **3 min 27 s** | USD 0,30 |
+| 11750 → `certificacion` | Revisión | 🟡 AMARILLO, hilo 37579 | 71,3 s de IA; listo a las 22:46:30, **2 min** | USD 0,56 |
+| 11750 → `certificacion` | E2E (`hktraz-job-e2e`): mensaje puesto a mano en la cola `pruebas` (ver nota) | **8/8 Passed, run 1000762**, hilo 37580 | Clonar + `npm ci` + compilar + suite: **71 s**; job iniciado ~50 s después de encolar | USD 0 |
+| 11751 → `produccion` | Matriz (`hktraz-job-matriz`) | 🟡 AMARILLO (regenerada, ver nota), hilo 37578 | 50,1 s de IA | USD 0,33 (+ USD 0,28 de la 1.ª versión) |
+| — | `hktraz-job-calidad` (arrancado a mano) | Dashboard subido a Blob `estado/dashboard/index.html`: 8 reglas, 23 PR, 1 apto | 8,2 s | USD 0 (resumen S53 ya existía) |
+| — | `hktraz-job-barrido` (cada 5 min) | Corre solo. El de las 22:35 encoló un PR **antes** que el Service Hook | ~2 s | USD 0 |
+
+Notas:
+- **E2E sin completar PR:** la Function dispara las E2E solo cuando un PR hacia `certificacion` se **completa**, y la regla es no completar PR. Por eso se puso en la cola `pruebas` el mismo mensaje que pondría la Function (PR 11750, commit 9b10423). En un pase real, la Function lo encola sola.
+- **Primera prueba inválida (PR 11746–11748, abandonados):**
+  - El script creó la rama sin commit padre (commit huérfano db4d685, sin el resto del repo). Por eso la E2E dio 7/8 (run **1000761**, marcado como «NO válido» en su comentario).
+  - La matriz del PR 11751 corrió antes de que terminara el run válido y leyó el 1000761. Se regeneró y quedó AMARILLO.
+  - El script ya está corregido (`parents`).
+- **Trazas en App Insights:**
+  - Logs → `union AppRequests, AppTraces | where AppRoleName startswith "hktraz-job"`.
+  - También se puede usar `node agente-ciclo-vida\scripts\consultar-logs.js "<KQL>"`.
+  - Se ven el evento en la Function («Evento recibido… Encolado…») y luego, en cada job, «Inicio …», el estado `pending/succeeded` del PR y el resultado con tiempo y costo.
+
+### Plan B: volver a correr el trabajo en el PC (MODO_TRABAJO=pc)
+
+Usarlo si los jobs fallan (imagen, PAT vencido, cuota de Azure OpenAI). La Function y las colas no cambian.
+
+1. En el PC, en `agente-ciclo-vida\local.settings.json`:
+   - `MODO_TRABAJO=pc`;
+   - `MODO_IA=claude` (o no poner la variable: `claude` es el valor por defecto);
+   - `DRY_RUN=false`;
+   - `STORAGE_ACCOUNT` y `AzureWebJobsStorage__accountName` = `hktrazstdcp26`;
+   - `AZURE_TOKEN_CREDENTIALS=dev`;
+   - sin secretos.
+2. `az login` (suscripción `823e3949-…`) y luego `cd D:\Hackaton\agente-ciclo-vida; npm.cmd run build; npm.cmd start`.
+3. Deben aparecer `revisar-pr`, `ejecutar-e2e`, `generar-matriz`, `calidad-diaria` y `barrido-pr`. El PC toma los mensajes pendientes de la cola.
+4. (Opcional, para que los jobs no compitan por la cola) pausar los 3 jobs por cola:
+   `foreach ($j in 'revision','e2e','matriz') { az containerapp job update -g rg-hackathon-trazabilidad -n "hktraz-job-$j" --max-executions 0 }`.
+   Para volver a la nube, repetir con `--max-executions 1` y cerrar el worker del PC. Si no se pausan, no pasa nada grave: cada mensaje lo procesa uno solo (el que lo toma primero).
+5. Para volver a la nube sin pausar nada: cerrar el worker del PC (`Ctrl+C`).
+
+---
+
+## 0. Arquitectura HÍBRIDA (30/12/2026, antes de F11)
 
 Se eligió un despliegue híbrido en lugar del completo de las secciones 1–5, que quedan como **siguiente etapa** (`infra\main.bicep`). El despliegue híbrido no tiene Container Apps, ACR, Static Web App ni Foundry, y no hay compras en Marketplace.
 

@@ -7,19 +7,16 @@ Duración objetivo: **8 minutos** en vivo, más 2 minutos de preguntas. Datos 10
 
 ## Antes de empezar (10 min antes)
 1. VPN no hace falta (las pruebas usan una API simulada).
-2. Una sola ventana de PowerShell (desde la F7 los eventos entran por la Function de Azure `hktraz-func-dcp26`; ya no hay túnel ni Azurite):
-   ```powershell
-   az account show --query id -o tsv   # debe ser 823e3949-…; si no: az login
-   cd D:\Hackaton\agente-ciclo-vida; npm.cmd start   # worker en modo PC (MODO_TRABAJO=pc)
-   ```
-3. En la ventana deben aparecer 3 funciones de cola: `revisar-pr`, `ejecutar-e2e`, `generar-matriz`, el timer `calidad-diaria` (F9) y la línea `Host lock lease acquired`.
+2. **Desde F11 no hace falta el PC:** la Function `hktraz-func-dcp26` recibe los eventos y los Container Apps Jobs (`hktraz-job-revision`, `-e2e`, `-matriz`, `-calidad`, `-barrido`) hacen el trabajo con Azure OpenAI (`hktraz-aoai-dcp26`). El worker del PC queda **cerrado**: es el plan B.
+3. En App Insights (`hktraz-appi` → Logs) comprobar que `hktraz-job-barrido` corrió en los últimos 5 min: `AppRequests | where AppRoleName startswith "hktraz-job" | top 5 by TimeGenerated`.
 4. Pestañas abiertas en el navegador:
    - PR 11712 (revisión de PR con IA, hilo actualizado en 3 commits)
    - PR 11713 (pruebas E2E, run 1000753)
    - PR 11714 (matriz y notas de versión; **sigue activo**)
    - Test Plan 13975 → Suite 13977 → pestaña de runs (1000723 → 1000752 → 1000753)
    - Bug 13978 (comentario de verificación automática)
-   - Dashboard: `D:\Hackaton\agente-ciclo-vida\dashboard\index.html` (regenerarlo con `node dashboard\generar.js` justo antes), pestañas **Trazabilidad** y **Calidad** (`index.html#calidad`)
+   - Dashboard: `D:\Hackaton\agente-ciclo-vida\dashboard\index.html` (regenerarlo con `node dashboard\generar.js` justo antes; en la nube, el job de Calidad lo deja en Blob `estado/dashboard/index.html`), pestañas **Trazabilidad** y **Calidad** (`index.html#calidad`)
+   - PR 11749/11750/11751 (prueba F11 sin el PC: revisión VERDE, E2E 8/8 run 1000762, matriz AMARILLO)
    - PR 11729 (quality gate: hilo 37516 activo, estado `trazabilidad/revision`; **no completarlo**)
 5. Rama nueva preparada para el "en vivo" (opcional, ver bloque 2): `demo/en-vivo-<hora>` desde `desarrollo` con un cambio pequeño ya commiteado y **sin push**.
 
@@ -83,7 +80,7 @@ Aclarar que el «antes» es estimación, no medición, y que la persona sigue re
 
 ## Cierre (30 s)
 - Antes: la trazabilidad se armaba a mano al final. Ahora: se arma sola en cada evento y queda en Azure DevOps.
-- Hoy corre híbrido (F7): entrada en Azure Functions con Key Vault, colas y presupuesto de USD 50; el trabajo de IA en el PC. Siguiente paso: mover el worker a Container Apps para que corra 24/7 sin el PC.
+- Hoy corre **100 % en Azure** (F11): Function → colas → Container Apps Jobs con Azure OpenAI, Key Vault, identidad administrada y presupuesto de USD 50, todo cobrado en la suscripción. Funciona 24/7 sin el PC; el PC con Claude Code queda como plan B.
 - Con F9 el agente ya no solo comenta: es un control de calidad (gate) y da a gerencia una vista de qué está apto para producción.
 
 ## Plan B (si algo falla en vivo)
@@ -91,14 +88,15 @@ Aclarar que el «antes» es estimación, no medición, y que la persona sigue re
 |---|---|
 | No llega el evento | Revisar App Insights (`hktraz-appi`) y el historial del Service Hook; si falla, mostrar los hilos ya publicados (PR 11712/11713/11714/11728), que son evidencia real. |
 | La revisión en vivo tarda > 2 min | Seguir con el bloque 3; volver al PR al final. |
-| El worker se cayó | Volver a correr `npm.cmd start`; la cola de Azure conserva lo pendiente (los eventos no se pierden). |
+| Un job falla (imagen, PAT vencido, cuota de Azure OpenAI) | **Plan B con el PC:** `MODO_TRABAJO=pc` y `MODO_IA=claude` en `local.settings.json`, `az login` y `npm.cmd start` en `agente-ciclo-vida`. La cola conserva lo pendiente. Opcional: pausar los jobs (`az containerapp job update … --max-executions 0`). Pasos en `recursos\F7-despliegue.md`. |
 | El gate no cambia de estado | Mostrar los estados ya publicados en el PR 11729 (failed en 8f81da1 → succeeded en d6914bb) y las capturas reales `recursos\capturas-reales\05-pr-11729-gate-politicas.png` y `07-pr-11729-completar-exige-override.png`. |
 | Sin Internet | Dashboard local (`index.html` ya generado) + capturas en `estado\e2e\PR11713-277fa36\capturas`. |
 
 ## Preguntas probables
 - **¿Y si la IA se equivoca?** Solo comenta; el semáforo es una ayuda. Una persona aprueba. Cada comentario muestra en qué archivo y línea se basa.
-- **¿Cuánto cuesta?** ~USD 0,20 por revisión y ~USD 0,27 por matriz; las pruebas E2E no usan IA. Tope de USD 1 por ejecución.
+- **¿Por qué Azure OpenAI y no Claude?** Para que todo se cobre en la suscripción, sin Marketplace. Se comparó en los PR 11712 y 11729: coincide en lo que bloquea (ROJO) y es algo más permisivo en un AMARILLO (`recursos\08`). Claude Code sigue en el plan B del PC.
+- **¿Cuánto cuesta?** En la nube con Azure OpenAI: ~USD 0,30–0,55 por revisión y ~USD 0,33 por matriz; las pruebas E2E no usan IA. Tope de USD 1 por ejecución. Infraestructura ~USD 9–20/mes; presupuesto de USD 50 con alertas.
 - **¿Datos reales?** No: todo es ficticio y la API de las pruebas es simulada. La confirmación con BD real queda marcada como pendiente en la matriz.
 - **¿El agente puede bloquear un PR?** Sí, solo por falta de evidencia (regla en ROJO → estado failed). Nunca aprueba ni completa; una persona hace override justificado.
 - **¿La vista de calidad mide personas?** No: no hay ranking ni productividad; por autor solo bugs encontrados, reaperturas y tiempo de corrección. Datos ficticios.
-- **¿Seguridad?** El receptor valida un secreto en la cabecera; la IA corre en solo lectura (Read/Grep/Glob, sin MCP ni comandos); en Azure se usará Managed Identity y Key Vault.
+- **¿Seguridad?** El receptor valida un secreto en la cabecera; la IA corre en solo lectura (Read/Grep/Glob, sin MCP ni comandos); en Azure, identidad administrada para Storage, Key Vault y Azure OpenAI (sin claves) y un PAT de 7 días con scopes mínimos guardado en Key Vault para Azure DevOps.
