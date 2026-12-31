@@ -1,5 +1,7 @@
 # PLAN — Trazabilidad Viva (Hackathon DataConsulting Dic 2026)
 
+> **Retomar aquí (31/12/2026):** @CONTEXTO-HANDOFF.md. El código de F11/F12 y el PPT de 40 diapositivas están en la PC del trabajo sin subir: no modificar el código del agente ni el PPT en esta PC hasta sincronizar.
+
 ## OBJETIVO
 Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de IA que acompaña el ciclo de vida del software en Azure DevOps. El agente reacciona solo a eventos (PR creado, commit nuevo, pase a QA o a producción), hace el trabajo y lo deja registrado en Azure DevOps. Una persona siempre aprueba. Primero todo funciona en el PC de Alexander; al final se despliega en la suscripción de Azure de la Hackathon para que corra 24/7.
 
@@ -69,6 +71,86 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
     - No completar el PR 11729 (Demo 2).
     - Confirmar con Andrea la decisión 5 y CP-040/041.
 
+- [x] **F11. Agente 100 % en Azure, sin el PC** (hecho el 30/12/2026). Detalle completo en `recursos\F7-despliegue.md` (sección F11) y la comparación de IA en `recursos\08-comparacion-ia-claude-vs-azure-openai.md`.
+  - **IA en Azure OpenAI:** `hktraz-aoai-dcp26`, despliegue `gpt-5-5` (gpt-5.5, Global Standard, 100 K TPM, sin claves). `MODO_IA=claude|azure-openai`: **en la nube siempre `azure-openai`**; `claude` solo para el plan B en el PC.
+    - Comparación en DRY_RUN: PR 11729 ROJO en los dos; PR 11712 AMARILLO (Claude) vs VERDE (Azure OpenAI).
+    - Azure OpenAI no es claramente peor: algo más permisivo, menos alertas, ~30 % más caro.
+  - **Worker en la nube:** ACR `hktrazacrdcp26` + entorno `hktraz-cae` + jobs `hktraz-job-revision`, `-e2e`, `-matriz` (por cola, KEDA con `hktraz-id`), `-calidad` (12:00 UTC) y `-barrido` (cada 5 min).
+    - Azure DevOps se accede con el PAT `hktraz-agente`, guardado como `ADO-PAT` en Key Vault. **Vence el 06/01/2027.**
+    - IaC: `infra\nube.bicep`, desplegado como `hktraz-nube-1`, `-2a` y `-2b`. Todo Create, 0 Modify/Delete.
+  - **Prueba sin el PC** (worker local cerrado), sin completar ningún PR:
+    - PR 11749 → desarrollo: VERDE, 37,6 s, USD 0,30.
+    - PR 11750 → certificacion: AMARILLO, USD 0,56; E2E **8/8, run 1000762**, 71 s. La E2E se encoló a mano porque la Function solo la dispara al completar.
+    - PR 11751 → produccion: matriz AMARILLO, USD 0,33.
+    - Job de Calidad: dashboard en Blob `estado/dashboard/`.
+    - Trazas en App Insights (`AppRoleName startswith "hktraz-job"`).
+  - **Prueba inválida:** PR 11746–11748, abandonados (rama sin commit padre). El run 1000761 quedó marcado como «NO válido».
+  - **Plan B:** volver a `MODO_TRABAJO=pc` en el PC (pasos en `F7-despliegue.md`).
+
+- [x] **F12. Vista de calidad para el gerente, sin PC ni descargas** (hecha el 30/12/2026).
+  - **Wiki del proyecto** (no existía; se creó solo con páginas [DEMO]): «[DEMO] Hackathon IA - Trazabilidad Viva» → «Calidad del proyecto». Markdown nativo con banda de datos de demostración, veredicto APTO/NO APTO con motivo, tiempos de QA, calidad por autor (sin ranking), resumen semanal con IA, últimos runs y enlaces a PR [DEMO], Test Plan 13975 y bugs.
+    - La reescribe el job `hktraz-job-calidad` (12:00 UTC) y los jobs de revisión, E2E y matriz tras cada evento de PR (`src\lib\wiki.ts`, `actualizarVistaCalidad` en `src\worker.ts`; `CALIDAD_TRAS_EVENTO=false` lo apaga). Imágenes `agente-worker:v3` y `agente-e2e:v3`; variable `DASHBOARD_DEVOPS_URL` en `infra\nube.bicep`.
+    - PAT: `hktraz-agente-2` (scopes anteriores + Wiki read & write, vence el 06/01/2027) como versión nueva de `ADO-PAT`; `hktraz-agente` revocado.
+  - **Dashboard** «[DEMO] Calidad - Hackathon IA» (`scripts\f12-dashboard.js`; «Overview» no se tocó), solo widgets nativos: Markdown con enlace a la Wiki, Query Tile de bugs [DEMO] abiertos (3) y reabiertos (1), Chart for Test Plans (8 Passed) y Markdown con los PR [DEMO]. Consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
+    - El widget nativo de PR solo filtra por revisor o creador, así que no listaba nada al gerente. Se reemplazó por un Markdown con enlaces vivos.
+  - **Enlaces para el gerente:**
+    - Wiki: https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_wiki/wikis/DCP---Punto-de-Venta-Comercial-ERPSCOP.wiki?pagePath=%2F%5BDEMO%5D%20Hackathon%20IA%20-%20Trazabilidad%20Viva%2FCalidad%20del%20proyecto
+    - Dashboard: https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_dashboards/dashboard/259b9347-3ce0-438d-95bf-b96d84429450
+  - **Material:** capturas `recursos\capturas-reales\21-dashboard-devops-calidad.png` y `22-wiki-calidad-gerente.png`; diapositiva **32 «Lo que ve el gerente»** (el PPT pasa a **40**; desde la antigua 32 todo sube +1). Respaldo `Hackathon_IA_DCP_RESPALDO-antes-F12.pptx`.
+  - **Después del evento:** borrar también la Wiki del proyecto (solo tiene páginas [DEMO]), el dashboard y la carpeta de consultas [DEMO].
+
+## ESTADO AL 30/12/2026 (para retomar en cualquier PC)
+
+**Hecho:** F1–F11. **El agente corre 100 % en Azure** (F11). El PC ya no hace falta:
+- **Azure (`rg-hackathon-trazabilidad`):**
+  - Function `hktraz-func-dcp26` (recibe y encola).
+  - Colas en `hktrazstdcp26`.
+  - Container Apps Jobs `hktraz-job-*` (revisión, E2E, matriz, calidad, barrido).
+  - Azure OpenAI `hktraz-aoai-dcp26`.
+  - Key Vault (`HOOK-SECRET`, `ADO-PAT`), App Insights y presupuesto de USD 50.
+- **Worker del PC (DCPLAPDEV08): CERRADO.** Solo es el plan B (`MODO_TRABAJO=pc`, `MODO_IA=claude`). Si se abre, pausar antes los jobs por cola o aceptar que compitan por los mensajes.
+- **Renovar el PAT antes del 06/01/2027** si el agente sigue en uso. Pasos:
+  1. Crear un PAT nuevo con los mismos scopes.
+  2. Guardarlo en Key Vault como una versión nueva de `ADO-PAT`.
+  3. Los jobs lo leen en la siguiente ejecución.
+- **Para cambiar el código de los jobs:**
+  1. `infra\preparar-imagenes.ps1 -Acr hktrazacrdcp26 -Tag vN`.
+  2. Desplegar `infra\nube.bicep` con `crearIa=false crearWorker=false crearJobs=true imagenWorker=…:vN`. Este paso es un **Modify** de los jobs: hacer antes el what-if.
+- **Demo 2 lista:** PR 11729 en **ROJO/failed**.
+  - Commit `4c162fe` (MaxFavoritos 5 → 6) subido el 30/12 a las 14:39 UTC.
+  - El agente respondió en 36 s, por USD 0,26 (hilo 37516): «2 required checks failed».
+  - Captura real `recursos\capturas-reales\20-pr-11729-rojo-failed.png` (y `_completa.png`), puesta en la **diapositiva 34** junto con el texto y las notas. Respaldo: `Hackathon_IA_DCP_final-antes-sync.pptx`.
+  - **No completar el PR 11729.**
+- **Sincronización de esta PC:**
+  - GitHub `65b4cad` traído.
+  - Repos clonados en los mismos commits que la otra PC: Back `demo/f9-quality-gate`, Front `desarrollo`, `_wt-back` 277fa36 y `_wt-front` bf8e50c. El Back está ahora en `4c162fe`.
+  - `.gitignore` raíz corregido (Hackathon-*, _wt-*, local.settings.json, estado, eventos, node_modules, .perfil-capturas). Sin commit; respaldo `.gitignore-antes-sync`.
+  - `local.settings.json` sin HOOK_SECRET; el modo PC no lo necesita.
+
+**Cómo dejar una PC lista (solo para el plan B desde F11):**
+1. `git pull` en `D:\Hackaton`.
+2. Poner los repos Hackathon-* en los commits de arriba.
+3. `npm.cmd install` y `npm.cmd run build` en `agente-ciclo-vida`.
+4. En `local.settings.json`: `MODO_TRABAJO=pc`, `DRY_RUN=false`, `AzureWebJobsStorage__accountName` y `STORAGE_ACCOUNT` = `hktrazstdcp26`, `AZURE_TOKEN_CREDENTIALS=dev`, sin secretos.
+5. `az login` en la suscripción `823e3949-…`.
+6. `npm.cmd start`.
+
+PIM solo hace falta para administrar recursos de Azure, no para el worker.
+
+**Falta:**
+- **El repo de GitHub `ajhuallpadcp/hackaton` es PÚBLICO.** No tiene secretos: se revisaron 446 archivos de los 2 commits y no aparece el HOOK-SECRET vigente, la contraseña de SQL ni patrones de claves. Sí expone datos internos:
+  - el ID de suscripción;
+  - la org `dcpperu`;
+  - la URL de la Function;
+  - 2 correos reales en `scripts\f9-datos-demo.js`;
+  - nombres en las capturas;
+  - actas y guiones.
+
+  Recomendado: pasarlo a **privado** (Settings → General → Danger Zone). Es una decisión de Alexander.
+- Service Hooks: el 30/12 los dos quedaron en «Enabled (restricted)» (`onProbation`) por los fallos de la madrugada (Function detenida), y Azure DevOps retuvo el evento del PR 11736. Alexander los deshabilitó y volvió a habilitar. **Arreglo permanente (30/12):** timer `barrido-pr` en el worker (`src\functions\barridoPr.ts`): al arrancar y cada 2 min lista los PR activos de Hackathon-* y encola los commits de las últimas 6 h sin revisión (o sin matriz si van a produccion). Usa la misma deduplicación que la Function y encola como máximo 3 por pasada. Variables: `BARRIDO_CRON`, `BARRIDO_HORAS`, `BARRIDO_MAX`, `BARRIDO_ACTIVO=false` para apagarlo. No cubre las E2E al completar hacia certificacion (siguen dependiendo del hook).
+- Confirmar con Andrea la decisión 5 y CP-040/041.
+- Antes del evento: ya no hay que reiniciar el worker del PC (F11). Basta con revisar en App Insights que `hktraz-job-barrido` corre cada 5 min.
+- Después del evento: borrar `rg-hackathon-trazabilidad` (etiqueta borrar-despues=2027-01-15; incluye Azure OpenAI, ACR y jobs), revocar el PAT `hktraz-agente` y borrar los repos Hackathon-*. Rotar la contraseña de SQL.
 ### Notas de seguridad (29/12/2026)
 - Contraseña de SQL quitada del `CLAUDE.md` del Back en `desarrollo` (PR 11716, ahora `$env:SQL_PASSWORD_DEV`). Sigue en el historial (6 commits) y en `appsettings.Development.json` de todas las ramas del Back; no se reescribió historial (requiere OK de Alexander). Recomendado: rotarla y pasar la cadena a user-secrets.
 - HOOK_SECRET y contraseña: 0 apariciones en capturas, evidencias, PPT, guion, guía y dashboard.

@@ -1,4 +1,4 @@
-# Guion de la demo — Agente "Trazabilidad Viva" (RF-VTA-12)
+# Guion de la demo — Trazabilidad Viva · Agente de IA para el ciclo de vida del software (RF-VTA-12)
 
 Duración objetivo: **8 minutos** en vivo, más 2 minutos de preguntas. Datos 100 % ficticios. Proyecto de demo: Azure DevOps `dcpperu` / "DCP - Punto de Venta Comercial ERPSCOP", repo `Hackathon-Back-PV`.
 

@@ -1,4 +1,4 @@
-# PLAN — Trazabilidad Viva (Hackathon DataConsulting Dic 2026)
+# PLAN — Trazabilidad Viva · Agente de IA para el ciclo de vida del software (Hackathon DataConsulting Dic 2026)
 
 > **Retomar aquí (31/12/2026):** @CONTEXTO-HANDOFF.md. El código de F11/F12 y el PPT de 40 diapositivas están en la PC del trabajo sin subir: no modificar el código del agente ni el PPT en esta PC hasta sincronizar.
 
@@ -91,7 +91,7 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
   - **Wiki del proyecto** (no existía; se creó solo con páginas [DEMO]): «[DEMO] Hackathon IA - Trazabilidad Viva» → «Calidad del proyecto». Markdown nativo con banda de datos de demostración, veredicto APTO/NO APTO con motivo, tiempos de QA, calidad por autor (sin ranking), resumen semanal con IA, últimos runs y enlaces a PR [DEMO], Test Plan 13975 y bugs.
     - La reescribe el job `hktraz-job-calidad` (12:00 UTC) y los jobs de revisión, E2E y matriz tras cada evento de PR (`src\lib\wiki.ts`, `actualizarVistaCalidad` en `src\worker.ts`; `CALIDAD_TRAS_EVENTO=false` lo apaga). Imágenes `agente-worker:v3` y `agente-e2e:v3`; variable `DASHBOARD_DEVOPS_URL` en `infra\nube.bicep`.
     - PAT: `hktraz-agente-2` (scopes anteriores + Wiki read & write, vence el 06/01/2027) como versión nueva de `ADO-PAT`; `hktraz-agente` revocado.
-  - **Dashboard** «[DEMO] Calidad - Hackathon IA» (`scripts\f12-dashboard.js`; «Overview» no se tocó), solo widgets nativos: Markdown con enlace a la Wiki, Query Tile de bugs [DEMO] abiertos (3) y reabiertos (1), Chart for Test Plans (8 Passed) y Markdown con los PR [DEMO]. Consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
+  - **Dashboard** «[DEMO] Calidad Trazabilidad Viva» (`scripts\f12-dashboard.js`; «Overview» no se tocó), solo widgets nativos: Markdown con enlace a la Wiki, Query Tile de bugs [DEMO] abiertos (3) y reabiertos (1), Chart for Test Plans (8 Passed) y Markdown con los PR [DEMO]. Consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
     - El widget nativo de PR solo filtra por revisor o creador, así que no listaba nada al gerente. Se reemplazó por un Markdown con enlaces vivos.
   - **Enlaces para el gerente:**
     - Wiki: https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_wiki/wikis/DCP---Punto-de-Venta-Comercial-ERPSCOP.wiki?pagePath=%2F%5BDEMO%5D%20Hackathon%20IA%20-%20Trazabilidad%20Viva%2FCalidad%20del%20proyecto

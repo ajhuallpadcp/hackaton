@@ -1,4 +1,4 @@
-# Checklist de la presentación — Trazabilidad Viva
+# Checklist de la presentación — Trazabilidad Viva · Agente de IA para el ciclo de vida del software
 
 Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (40 diapositivas) · Solo datos ficticios.
 
@@ -41,10 +41,10 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (40 diapositiva
 | 7–10 | Andrea | según su guion | Acta → historia → ERS v1.1 → diseño → registro en Azure DevOps |
 | 11–17 | Frank | según su guion | Arquitectura, tareas, Cursor, pruebas unitarias 565/565, PR |
 | 18–26 | Alexander | 24 min | Stack QA, diseño de pruebas, Test Plans, Playwright, 7/8 y bug, matriz, entrega |
-| 27–32 | Alexander | 9,5 min | 5 agentes, revisión, pruebas (8/8 **con API simulada**), gate, calidad, arquitectura |
+| 27–33 | Alexander | 11 min | 5 agentes, revisión, pruebas (8/8 **con API simulada**), gate, calidad, **32 Lo que ve el gerente**, arquitectura |
 | **34–36** | **Alexander** | **4,5 min** | **▶ DEMO EN VIVO** (sección d). Cada diapositiva tiene la captura de respaldo |
-| 36–38 | Alexander | 8 min | Antes/después («antes» = estimación), skills y seguridad, resultados y siguientes pasos |
-| 39 | Los tres | 12 min | Preguntas (sección f) |
+| 37–39 | Alexander | 8 min | Antes/después («antes» = estimación), skills y seguridad, resultados y siguientes pasos |
+| 40 | Los tres | 12 min | Preguntas (sección f) |
 
 ## d) Demo en vivo, paso a paso
 1. **Diapositiva 34 · Un PR nuevo.** Crear el PR `[DEMO] …` de `demo/en-vivo-<hora>` → `desarrollo` con la etiqueta `hackathon-ia`. En App Insights, buscar el número del PR.

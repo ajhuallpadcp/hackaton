@@ -1,4 +1,4 @@
-# CONTEXTO-HANDOFF — Trazabilidad Viva (31/12/2026)
+# CONTEXTO-HANDOFF — Trazabilidad Viva · Agente de IA para el ciclo de vida del software (31/12/2026)
 
 > ⚠️ **El código de F11/F12 y el PPT de 40 diapositivas están en la PC del trabajo (DCPLAPDEV08) sin subir. No modificar el código del agente ni el PPT en esta PC hasta sincronizar.**
 >
@@ -36,7 +36,7 @@
   - Gasto estimado: ~USD 3,5.
 - **F12 · Vista para el gerente:**
   - Se creó la Wiki del proyecto (no existía), solo con páginas [DEMO]: «[DEMO] Hackathon IA - Trazabilidad Viva» › «Calidad del proyecto». La reescriben el job de calidad y cada job tras un evento de PR.
-  - Dashboard «[DEMO] Calidad - Hackathon IA» con widgets nativos y consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
+  - Dashboard «[DEMO] Calidad Trazabilidad Viva» con widgets nativos y consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
   - Token de acceso personal (PAT) `hktraz-agente-2` (incluye Wiki) guardado en Key Vault como `ADO-PAT`; vence el 06/01/2027. El anterior, `hktraz-agente`, está revocado.
   - Imágenes `agente-worker:v3` y `agente-e2e:v3` en ACR. Confirmado el 31/12: `hktraz-job-e2e` usa v3.
   - PPT de 40 diapositivas: la 32 nueva es «Lo que ve el gerente». Capturas 20, 21 y 22.
@@ -183,7 +183,7 @@ Storage y Azure OpenAI no usan claves (identidad administrada o `az login`).
 
 ## 12. Limpieza después del evento
 - [ ] Abandonar los PR 11714, 11715, 11728, 11729, 11749, 11750 y 11751, y el de la Demo 1, sin completarlos.
-- [ ] Borrar la Wiki del proyecto (solo tiene páginas [DEMO]), el dashboard «[DEMO] Calidad - Hackathon IA» y la carpeta «Shared Queries/[DEMO] Hackathon IA».
+- [ ] Borrar la Wiki del proyecto (solo tiene páginas [DEMO]), el dashboard «[DEMO] Calidad Trazabilidad Viva» y la carpeta «Shared Queries/[DEMO] Hackathon IA».
 - [ ] Borrar los Service Hooks hacia `hktraz-func-dcp26` y las políticas 426–437 si los repos se conservan.
 - [ ] Borrar los repos `Hackathon-Back-PV` y `Hackathon-Front-PV` (decisión del 29/12).
 - [ ] Decidir qué hacer con los work items [DEMO]: cerrarlos o borrarlos.
