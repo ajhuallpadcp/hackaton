@@ -1,5 +1,7 @@
 # PLAN — Trazabilidad Viva (Hackathon DataConsulting Dic 2026)
 
+> **Retomar aquí (31/12/2026):** @CONTEXTO-HANDOFF.md. El código de F11/F12 y el PPT de 40 diapositivas están en la PC del trabajo sin subir: no modificar el código del agente ni el PPT en esta PC hasta sincronizar.
+
 ## OBJETIVO
 Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de IA que acompaña el ciclo de vida del software en Azure DevOps. El agente reacciona solo a eventos (PR creado, commit nuevo, pase a QA o a producción), hace el trabajo y lo deja registrado en Azure DevOps. Una persona siempre aprueba. Primero todo funciona en el PC de Alexander; al final se despliega en la suscripción de Azure de la Hackathon para que corra 24/7.
 

@@ -1,3 +1,5 @@
 @AGENTS.md
 
 @PLAN.md
+
+@CONTEXTO-HANDOFF.md
