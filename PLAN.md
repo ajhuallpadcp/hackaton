@@ -85,6 +85,18 @@ Ganar la Hackathon DataConsulting Dic 2026 con "Trazabilidad Viva": un agente de
   - **Prueba inválida:** PR 11746–11748, abandonados (rama sin commit padre). El run 1000761 quedó marcado como «NO válido».
   - **Plan B:** volver a `MODO_TRABAJO=pc` en el PC (pasos en `F7-despliegue.md`).
 
+- [x] **F12. Vista de calidad para el gerente, sin PC ni descargas** (hecha el 30/12/2026).
+  - **Wiki del proyecto** (no existía; se creó solo con páginas [DEMO]): «[DEMO] Hackathon IA - Trazabilidad Viva» → «Calidad del proyecto». Markdown nativo con banda de datos de demostración, veredicto APTO/NO APTO con motivo, tiempos de QA, calidad por autor (sin ranking), resumen semanal con IA, últimos runs y enlaces a PR [DEMO], Test Plan 13975 y bugs.
+    - La reescribe el job `hktraz-job-calidad` (12:00 UTC) y los jobs de revisión, E2E y matriz tras cada evento de PR (`src\lib\wiki.ts`, `actualizarVistaCalidad` en `src\worker.ts`; `CALIDAD_TRAS_EVENTO=false` lo apaga). Imágenes `agente-worker:v3` y `agente-e2e:v3`; variable `DASHBOARD_DEVOPS_URL` en `infra\nube.bicep`.
+    - PAT: `hktraz-agente-2` (scopes anteriores + Wiki read & write, vence el 06/01/2027) como versión nueva de `ADO-PAT`; `hktraz-agente` revocado.
+  - **Dashboard** «[DEMO] Calidad - Hackathon IA» (`scripts\f12-dashboard.js`; «Overview» no se tocó), solo widgets nativos: Markdown con enlace a la Wiki, Query Tile de bugs [DEMO] abiertos (3) y reabiertos (1), Chart for Test Plans (8 Passed) y Markdown con los PR [DEMO]. Consultas nuevas en «Shared Queries/[DEMO] Hackathon IA».
+    - El widget nativo de PR solo filtra por revisor o creador, así que no listaba nada al gerente. Se reemplazó por un Markdown con enlaces vivos.
+  - **Enlaces para el gerente:**
+    - Wiki: https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_wiki/wikis/DCP---Punto-de-Venta-Comercial-ERPSCOP.wiki?pagePath=%2F%5BDEMO%5D%20Hackathon%20IA%20-%20Trazabilidad%20Viva%2FCalidad%20del%20proyecto
+    - Dashboard: https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP/_dashboards/dashboard/259b9347-3ce0-438d-95bf-b96d84429450
+  - **Material:** capturas `recursos\capturas-reales\21-dashboard-devops-calidad.png` y `22-wiki-calidad-gerente.png`; diapositiva **32 «Lo que ve el gerente»** (el PPT pasa a **40**; desde la antigua 32 todo sube +1). Respaldo `Hackathon_IA_DCP_RESPALDO-antes-F12.pptx`.
+  - **Después del evento:** borrar también la Wiki del proyecto (solo tiene páginas [DEMO]), el dashboard y la carpeta de consultas [DEMO].
+
 ## ESTADO AL 30/12/2026 (para retomar en cualquier PC)
 
 **Hecho:** F1–F11. **El agente corre 100 % en Azure** (F11). El PC ya no hace falta:

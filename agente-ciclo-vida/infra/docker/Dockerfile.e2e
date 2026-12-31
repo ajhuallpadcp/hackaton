@@ -9,6 +9,8 @@ WORKDIR /app
 COPY app/package.json app/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY app/dist ./dist
+COPY app/dashboard ./dashboard
+COPY recursos ./recursos
 COPY e2e ./e2e
 RUN cd e2e && npm ci --no-audit --no-fund && npm cache clean --force
 
@@ -16,6 +18,10 @@ RUN cd e2e && npm ci --no-audit --no-fund && npm cache clean --force
 ENV MODO_TRABAJO=worker \
     ESTADO_DIR=/tmp/estado \
     E2E_DIR=/app/e2e \
+    DASHBOARD_SALIDA=/tmp/dashboard \
+    RECURSOS_DIR=/app/recursos \
+    AGENTS_MD=/app/recursos/AGENTS.md \
+    MODO_IA=azure-openai \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     NG_CLI_ANALYTICS=false
 

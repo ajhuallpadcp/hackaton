@@ -11,3 +11,7 @@ local.settings.json
 
 # Perfil del navegador para capturas (sesión iniciada)
 .perfil-capturas/
+# Salidas temporales de Playwright MCP
+.playwright-mcp/
+*_RESPALDO-*.pptx
+*_RESPALDO-*.docx

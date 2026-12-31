@@ -1,6 +1,6 @@
 # Checklist de la presentación — Trazabilidad Viva
 
-Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositivas) · Solo datos ficticios.
+Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (40 diapositivas) · Solo datos ficticios.
 
 **Enlaces** (proyecto `https://dev.azure.com/dcpperu/DCP%20-%20Punto%20de%20Venta%20Comercial%20ERPSCOP`, abreviado `{P}`):
 
@@ -10,6 +10,8 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 | 2. App Insights (búsqueda) | `https://portal.azure.com/#@dcp.pe/resource/subscriptions/823e3949-7c5f-4e45-9d8c-9ee06090b0a6/resourceGroups/rg-hackathon-trazabilidad/providers/microsoft.insights/components/hktraz-appi/searchV1` |
 | 3. Dashboard (Calidad) | `file:///D:/Hackaton/agente-ciclo-vida/dashboard/index.html#calidad` |
 | 4. Último run (Test Plans) | `{P}/_testManagement/runs?_a=runCharts&runId=1000753` |
+| Gerente · Wiki Calidad (F12) | `{P}/_wiki/wikis/DCP---Punto-de-Venta-Comercial-ERPSCOP.wiki?pagePath=%2F%5BDEMO%5D%20Hackathon%20IA%20-%20Trazabilidad%20Viva%2FCalidad%20del%20proyecto` |
+| Gerente · Dashboard (F12) | `{P}/_dashboards/dashboard/259b9347-3ce0-438d-95bf-b96d84429450` |
 | 5. PPT | `D:\Hackaton\Hackathon_IA_DCP_final.pptx` |
 | Extra: crear PR / Test Plan | `{P}/_git/Hackathon-Back-PV/pullrequests` · `{P}/_testPlans/execute?planId=13975&suiteId=13977` |
 
@@ -40,16 +42,16 @@ Hackathon IA · Data Consulting · `Hackathon_IA_DCP_final.pptx` (39 diapositiva
 | 11–17 | Frank | según su guion | Arquitectura, tareas, Cursor, pruebas unitarias 565/565, PR |
 | 18–26 | Alexander | 24 min | Stack QA, diseño de pruebas, Test Plans, Playwright, 7/8 y bug, matriz, entrega |
 | 27–32 | Alexander | 9,5 min | 5 agentes, revisión, pruebas (8/8 **con API simulada**), gate, calidad, arquitectura |
-| **33–35** | **Alexander** | **4,5 min** | **▶ DEMO EN VIVO** (sección d). Cada diapositiva tiene la captura de respaldo |
+| **34–36** | **Alexander** | **4,5 min** | **▶ DEMO EN VIVO** (sección d). Cada diapositiva tiene la captura de respaldo |
 | 36–38 | Alexander | 8 min | Antes/después («antes» = estimación), skills y seguridad, resultados y siguientes pasos |
 | 39 | Los tres | 12 min | Preguntas (sección f) |
 
 ## d) Demo en vivo, paso a paso
-1. **Diapositiva 33 · Un PR nuevo.** Crear el PR `[DEMO] …` de `demo/en-vivo-<hora>` → `desarrollo` con la etiqueta `hackathon-ia`. En App Insights, buscar el número del PR.
+1. **Diapositiva 34 · Un PR nuevo.** Crear el PR `[DEMO] …` de `demo/en-vivo-<hora>` → `desarrollo` con la etiqueta `hackathon-ia`. En App Insights, buscar el número del PR.
    **Esperado:** evento «Encolado: PR <n>» en segundos; el hilo del agente con semáforo en el PR en **~40 s**.
-2. **Diapositiva 34 · Quality gate.** En el PR 11729: «1 of 2 required checks failed» → «Complete».
+2. **Diapositiva 35 · Quality gate.** En el PR 11729: «1 of 2 required checks failed» → «Complete».
    **Esperado:** Azure DevOps pide un override explícito. **No marcar el override; pulsar Cancel.**
-3. **Diapositiva 35 · ¿Apto?** Dashboard, pestaña Calidad.
+3. **Diapositiva 36 · ¿Apto?** Dashboard, pestaña Calidad.
    **Esperado:** 1 de 4 apto; cada NO APTO dice por qué (sin casos, casos fallidos, bug reabierto).
 
 **Frase de relleno (~30 s):** «Mientras el agente trabaja: la Function de Azure ya validó el evento y lo encoló. Un job de Container Apps toma la cola, lee el ERS, el PBI, el Test Plan y el diff, se los pasa a Azure OpenAI y escribe un solo comentario con un semáforo por regla. Todo corre en Azure, sin mi PC. Cuesta unos 30 centavos, tiene un tope de 1 dólar y 5 minutos, y no aprueba nada: decide una persona.»

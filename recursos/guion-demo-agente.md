@@ -55,20 +55,20 @@ Duración objetivo: **8 minutos** en vivo, más 2 minutos de preguntas. Datos 10
 - PR: quién aprobó y quién completó, 1.ª respuesta del agente (~50 s) y costo de IA por PR.
 - Totales: costo de IA de toda la cadena ≈ USD 1,9 registrado (≈ USD 2,6 contando las pruebas de puesta a punto y la mejora de F8).
 
-## Bloque 5a — Pestaña Calidad (1,5 min) · F9 · diapositivas 31 y 35 (Demo 3)
+## Bloque 5a — Pestaña Calidad (1,5 min) · F9 · diapositivas 31 y 36 (Demo 3)
 - Banda «Datos de demostración»: requerimientos, bugs y casos [DEMO] ficticios; solo items y PR [DEMO].
 - Pregunta por requerimiento: **¿está apto para producción?** Hoy 1/4 apto (RF-VTA-14). RF-CAJ-04 en QA sin casos; RF-VTA-13 con 2 casos fallidos y el bug 14236 reabierto; RF-VTA-12 con 8/8 casos pero Bug 13978 abierto; RF-INV-07 pendiente (aún no llega a QA).
 - Tiempos de QA: llegada a certificación → certificado 6,8 d (promedio); bug abierto → cerrado 11,2 d (mediana).
 - Por autor: bugs que QA encontró, reaperturas, tiempo de corrección y alertas del agente resueltas antes de QA. **No mide productividad.**
 - Resumen semanal con IA (estado de calidad, qué falta probar, riesgos): USD 0,03, tope 0,30. Se regenera con el timer diario del worker y tras cada evento de PR. Manual: `npm.cmd run calidad` (agregar `-- --forzar` para rehacer el resumen).
 
-## Bloque 5b — Quality gate (1,5 min) · F9 · diapositivas 30 y 34 (Demo 2)
+## Bloque 5b — Quality gate (1,5 min) · F9 · diapositivas 30 y 35 (Demo 2)
 - Políticas obligatorias en `desarrollo`, `certificacion` y `produccion` de Hackathon-Back-PV y Hackathon-Front-PV (IDs 426–437): **resolución de comentarios** + **estado `trazabilidad/revision`**.
 - PR 11729: commit 8f81da1 (máximo 5 → 6) → agente ROJO en RF-VTA-12.3, estado `failed` (21 s, USD 0,20) → completar = **HTTP 403** «requires an explicit override».
 - Commit d6914bb (vuelve a 5) → AMARILLO, estado `succeeded` (23 s, USD 0,20) → sigue bloqueado porque el hilo del agente está activo: lo resuelve una persona.
 - Mensaje: **la IA no aprueba; bloquea por falta de evidencia. Una persona puede hacer un override justificado.**
 
-## Bloque 5c — Antes y después (1 min) · diapositiva 36
+## Bloque 5c — Antes y después (1 min) · diapositiva 37
 | Tarea | Antes (estimación del equipo) | Con el agente (medido 29/12/2026) | Costo IA |
 |---|---|---|---|
 | Revisar un PR contra el ERS | 45–60 min | ~30 s | USD 0,20 |

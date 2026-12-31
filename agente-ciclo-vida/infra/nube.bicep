@@ -37,6 +37,8 @@ param imagenWorker string = ''
 param imagenE2e string = ''
 @allowed([ 'true', 'false' ])
 param dryRun string = 'true'
+@description('F12: URL del dashboard [DEMO] Calidad de Azure DevOps (se enlaza desde la página de la Wiki).')
+param dashboardDevopsUrl string = ''
 
 var p = 'hktraz'
 
@@ -138,6 +140,7 @@ var envComun = [
   { name: 'PRESUPUESTO_USD', value: '1' }
   { name: 'TIMEOUT_MINUTOS', value: '5' }
   { name: 'DRY_RUN', value: dryRun }
+  { name: 'DASHBOARD_DEVOPS_URL', value: dashboardDevopsUrl } // F12: enlace al dashboard en la página de la Wiki
   { name: 'ADO_PAT', secretRef: 'ado-pat' } // secreto de Key Vault, resuelto por Container Apps con la identidad
 ]
 // El valor de ADO-PAT nunca pasa por este archivo ni por el despliegue: solo su URL en Key Vault.
